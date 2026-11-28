@@ -373,7 +373,7 @@ describe("mlsNeverFoundedSync", () => {
 			"Run rine group resume-admission on it to found its MLS state",
 		);
 		expect(mlsNeverFoundedSync("sdk-resume-admission")).toContain(
-			"Run resume_admission() on it to found its MLS state",
+			"Run resumeMlsAdmission() on it to found its MLS state",
 		);
 		expect(mlsNeverFoundedSync("tool-group-reclaim")).toContain(
 			"Run rine_group_reclaim on it to found its MLS state",

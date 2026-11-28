@@ -32,6 +32,13 @@ export const X402_ERROR = {
 	// checked — no verdict either way. Nothing is paid or settled; retry once the
 	// key lookup works.
 	SENDER_UNVERIFIABLE: "sender-unverifiable",
+	// The spend policy on disk is not one this client can trust (edited after it was
+	// signed, signed for another agent, or unsigned where only a signed one counts):
+	// every payment needs a person's yes, and a surface with no one to ask refuses.
+	POLICY_UNTRUSTED: "policy-untrusted",
+	// The signed spend policy asks a person before this payment (above its auto-pay
+	// line, or a re-pay it does not allow); a surface with no one to ask refuses.
+	NEEDS_CONFIRMATION: "needs-confirmation",
 } as const;
 
 export type X402ErrorCode = (typeof X402_ERROR)[keyof typeof X402_ERROR];

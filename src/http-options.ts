@@ -1,11 +1,29 @@
 import type { AgentKeysResponse } from "./api-types.js";
 import type { TtlCache } from "./cache.js";
 import type { KeyPins } from "./crypto/key-pins.js";
+import type { TokenScope } from "./route-tier.js";
 
-export type TokenFn = (force?: boolean) => Promise<string>;
+/**
+ * The bearer token for one request. `scope` says which tier the request signs as
+ * and which agent its `X-Rine-Agent` header names; the 401 retry passes the same
+ * scope with `force`.
+ */
+export type TokenFn = (force: boolean, scope: TokenScope) => Promise<string>;
+
+/** The agent a client's config dir signs agent-tier requests as. */
+export interface LocalAgent {
+	agentId: string;
+	/** From the dir's `identity.json`, when it recorded one. */
+	handle?: string;
+}
 
 export interface HttpClientOptions {
 	tokenFn: TokenFn;
+	/**
+	 * The dir's own agent, when the client signs per tier: the acting-agent
+	 * ladder resolves this agent without a request and lists siblings as admin.
+	 */
+	localAgent?: () => LocalAgent | undefined;
 	apiUrl: string;
 	/** Whether 401 auto-retry is possible (requires client credentials). */
 	canRefresh?: boolean;

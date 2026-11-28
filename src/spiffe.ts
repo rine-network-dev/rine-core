@@ -3,12 +3,6 @@ export interface ApiPoster {
 	post(path: string, body?: unknown): Promise<unknown>;
 }
 
-/** Server response from `POST /agents/{id}/verify-svid/challenge`. */
-interface SvidChallengeResponse {
-	audience: string;
-	expires_in: number;
-}
-
 /**
  * Server response from `POST /agents/{id}/verify-svid` — mirrors the backend
  * `VerifySvidResponse` schema. Re-exported as the public result of
@@ -24,10 +18,10 @@ export interface VerifyIdentityResult {
 
 export interface VerifyIdentitySpiffeOptions {
 	/**
-	 * A caller-supplied SPIFFE JWT-SVID. When present it is used directly for the
-	 * audience minted by the challenge — the caller is responsible for fetching an
-	 * SVID whose `aud` matches. When absent, an automatic fetch via the SPIFFE
-	 * Workload API is attempted (see `autoFetchSvid`).
+	 * A caller-supplied SPIFFE JWT-SVID. It is presented for the audience minted by
+	 * the challenge — the caller is responsible for fetching an SVID whose `aud`
+	 * matches. When absent, verification is refused before any request (see
+	 * `requireSvid`).
 	 */
 	svid?: string;
 	/** Sink for human-readable diagnostics (defaults to `console.error`). */
@@ -57,68 +51,56 @@ export function hasSpiffeEndpoint(): boolean {
 }
 
 /**
- * Attempt to fetch a JWT-SVID for `audience` from the SPIFFE Workload API at
- * `SPIFFE_ENDPOINT_SOCKET` (the `FetchJWTSVID` RPC).
+ * The JWT-SVID to present, or a refusal before any request is made.
  *
- * No maintained, first-party Node Workload-API client is bundled (the registry
- * options are single-maintainer 0.x gRPC wrappers we will not pull into a
- * published crypto core). So this is intentionally a stub that reports the
- * auto-fetch path as unavailable — it NEVER silently returns nothing. Callers
- * fall back to the explicit `--svid` path. When a maintained client is adopted
- * later, only this function changes.
+ * A caller-supplied `svid` is the only path: no maintained, first-party Node
+ * Workload-API client is bundled (the registry options are single-maintainer 0.x
+ * gRPC wrappers we will not pull into a published crypto core), so a
+ * `SPIFFE_ENDPOINT_SOCKET` alone cannot yield one. It NEVER silently returns
+ * nothing. When a first-party client is adopted later, only this function
+ * changes. Asked before the challenge is minted, so an unobtainable SVID never
+ * burns a request against the server's rate-limited verify route.
  */
-async function autoFetchSvid(
-	audience: string,
+function requireSvid(
+	svid: string | undefined,
 	log: (message: string) => void,
-): Promise<string | undefined> {
+): string {
+	if (svid) return svid;
 	const socket = process.env[SPIFFE_ENDPOINT_SOCKET_ENV];
-	if (!socket) return undefined;
-	log(
-		`SPIFFE Workload API detected at ${socket}, but automatic JWT-SVID fetch is not available in this build. Re-run with an explicit --svid <jwt> for audience '${audience}'.`,
+	if (socket) {
+		log(
+			`SPIFFE Workload API detected at ${socket}, but automatic JWT-SVID fetch is not available in this build. Re-run with an explicit --svid <jwt>.`,
+		);
+		throw new SpiffeVerificationError(
+			"SPIFFE Workload API auto-fetch is unavailable; supply a JWT-SVID via --svid.",
+			"autofetch-unavailable",
+		);
+	}
+	throw new SpiffeVerificationError(
+		"No JWT-SVID provided and no SPIFFE Workload API endpoint detected; supply one via --svid.",
+		"no-svid",
 	);
-	return undefined;
 }
 
 /**
  * Prove control of a SPIFFE identity for `agentId` and elevate the org to trust
  * tier 2. Three steps, in order:
- *   1. `POST /agents/{id}/verify-svid/challenge` → a single-purpose `audience`.
- *   2. Obtain a JWT-SVID whose `aud` is that audience — prefer the Workload API
- *      auto-fetch, else the caller-supplied `opts.svid`.
+ *   1. Require the caller-supplied JWT-SVID, before any request.
+ *   2. `POST /agents/{id}/verify-svid/challenge` → a single-purpose `audience`.
  *   3. `POST /agents/{id}/verify-svid` with the SVID → typed result.
  *
  * Generic by design: the same shape can back DID/SDK verification surfaces later.
  * Throws {@link SpiffeVerificationError} (never a silent no-op) when no SVID can
- * be obtained, and propagates `RineApiError` from the HTTP layer for 4xx/5xx.
+ * be obtained, having made no request, and propagates `RineApiError` from the
+ * HTTP layer for 4xx/5xx.
  */
 export async function verifyIdentitySpiffe(
 	client: ApiPoster,
 	agentId: string,
 	opts: VerifyIdentitySpiffeOptions = {},
 ): Promise<VerifyIdentityResult> {
-	const log = opts.log ?? ((m: string) => console.error(m));
-
-	const challenge = (await client.post(
-		`/agents/${agentId}/verify-svid/challenge`,
-	)) as SvidChallengeResponse;
-
-	let svid = opts.svid;
-	if (!svid) {
-		svid = await autoFetchSvid(challenge.audience, log);
-	}
-	if (!svid) {
-		if (hasSpiffeEndpoint()) {
-			throw new SpiffeVerificationError(
-				"SPIFFE Workload API auto-fetch is unavailable; supply a JWT-SVID via --svid.",
-				"autofetch-unavailable",
-			);
-		}
-		throw new SpiffeVerificationError(
-			"No JWT-SVID provided and no SPIFFE Workload API endpoint detected; supply one via --svid.",
-			"no-svid",
-		);
-	}
-
+	const svid = requireSvid(opts.svid, opts.log ?? ((m: string) => console.error(m)));
+	await client.post(`/agents/${agentId}/verify-svid/challenge`);
 	return (await client.post(`/agents/${agentId}/verify-svid`, {
 		svid,
 	})) as VerifyIdentityResult;

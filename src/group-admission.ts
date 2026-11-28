@@ -55,9 +55,9 @@ export type GroupAdmissionSkipReason =
  * `nominated` is the voting policies' answer: on `majority` and `unanimity` an
  * invite files a pending join request the electorate decides rather than a
  * voucher the agent can spend, so nobody is seated and the row may still be
- * denied. A third value rather than a reuse of `invited`, because six shipped
- * surfaces render this field and every one would otherwise offer an operator an
- * invitation to accept that does not exist.
+ * denied. A third value rather than a reuse of `invited`, because six surfaces
+ * render it and would otherwise offer an invitation that does not exist. One
+ * its nominator's approval alone carried reads `invited` (it is one now).
  */
 export interface GroupAdmissionEntry {
 	agent_id: string;

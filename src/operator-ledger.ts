@@ -15,6 +15,7 @@
 import * as fs from "node:fs";
 import { join } from "node:path";
 import { writeAtomic } from "./config.js";
+import { isErrno } from "./errno.js";
 import { type FileLockTiming, withFileLock } from "./file-lock.js";
 import {
 	OPERATOR_FUTURE_SKEW_MS,
@@ -76,7 +77,7 @@ function readEntries(path: string): Map<string, LedgerEntry> {
 	try {
 		text = fs.readFileSync(path, "utf-8");
 	} catch (err) {
-		if ((err as NodeJS.ErrnoException).code === "ENOENT") return entries;
+		if (isErrno(err, "ENOENT")) return entries;
 		throw err;
 	}
 	let parsed: unknown;

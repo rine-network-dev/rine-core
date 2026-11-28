@@ -2,6 +2,7 @@
 // `rine org recover --owner-only` is this and nothing else, for a caller that needs
 // the org to sign in but must not rewrite leaf keys or reseat groups.
 import { deriveOrg, entropyFromPhrase, orgWords } from "./crypto/index.js";
+import { configDirAt } from "./config-location.js";
 import type { CustodyDirs } from "./custody.js";
 import { assertFreshOwnerDir, saveRoot } from "./owner.js";
 import { PrincipalKind, principalString } from "./principal.js";
@@ -32,7 +33,7 @@ export function restoreOwnerFromPhrase(
 	profile: string,
 	phrase: string,
 ): { orgId: string; orgWords: string } {
-	assertFreshOwnerDir(dirs.ownerDir, dirs.configDir);
+	assertFreshOwnerDir(dirs.ownerDir, configDirAt(dirs.configDir));
 	const root = entropyFromPhrase(phrase);
 	const { orgId } = deriveOrg(root);
 	saveOwnerIdentity(dirs.ownerDir, profile, root, orgId);

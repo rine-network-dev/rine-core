@@ -12,7 +12,8 @@ import {
 	rineErrorFromResponse,
 	scopeOfRevokedCode,
 } from "../src/errors.js";
-import { HttpClient, fetchOAuthToken } from "../src/http.js";
+import { HttpClient } from "../src/http.js";
+import { fetchOAuthToken } from "../src/token.js";
 import { TEST_SIGNER } from "./signer-fixture.js";
 
 function jsonResponse(status: number, body: unknown): Response {

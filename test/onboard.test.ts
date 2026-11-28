@@ -36,7 +36,9 @@ vi.mock("../src/timelock.js", async (importOriginal) => {
 // ---------------------------------------------------------------------------
 // Helper imports (after mocks are registered)
 // ---------------------------------------------------------------------------
-import { PROFILES_FILE, cacheToken } from "../src/config.js";
+import { cacheToken } from "../src/config.js";
+import { PROFILES_FILE } from "../src/config-location.js";
+import { RineApiError, formatError } from "../src/errors.js";
 import { PHRASE_FILE, ROOT_KEY_FILE } from "../src/owner.js";
 import { loadProfiles } from "../src/profiles.js";
 import { solveTimeLockWithProgress } from "../src/timelock.js";
@@ -393,5 +395,57 @@ describe("performRegistration", () => {
 			const run = words.slice(i, i + 3).join(" ");
 			for (const haystack of haystacks) expect(haystack).not.toContain(run);
 		}
+	});
+
+	it("test_performRegistration_when_extra_headers_are_given_then_every_request_carries_them", async () => {
+		stubFlow(ACCEPT);
+		await performRegistration(API_URL, dirs(), PROFILE, REG_PARAMS, undefined, {
+			"X-Forwarded-For": "203.0.113.7",
+		});
+
+		const calls = vi.mocked(fetch).mock.calls;
+		expect(calls.map(([url]) => String(url).replace(API_URL, ""))).toEqual([
+			"/auth/register",
+			"/auth/register/solve",
+			"/oauth/token",
+		]);
+		for (const [, init] of calls) {
+			expect((init as RequestInit).headers).toMatchObject({ "X-Forwarded-For": "203.0.113.7" });
+		}
+		expect((calls[0]?.[1] as RequestInit).headers).toMatchObject({
+			"Content-Type": "application/json",
+		});
+	});
+
+	it("test_performRegistration_when_the_server_refuses_then_the_error_carries_status_code_and_response", async () => {
+		stubFetch(() => ({ status: 409, body: { error: "slug_taken", detail: "Slug already taken" } }));
+
+		const error = await register().catch((e: unknown) => e);
+
+		expect(error).toBeInstanceOf(RineApiError);
+		expect(error).toMatchObject({
+			status: 409,
+			detail: "Conflict: Slug already taken",
+			code: "slug_taken",
+			body: { error: "slug_taken", detail: "Slug already taken" },
+		});
+		expect(formatError(error)).toBe("Conflict: Slug already taken");
+	});
+
+	it.each([
+		[429, undefined, "Rate limited — please wait before retrying"],
+		[400, { detail: "bad email" }, "Registration failed: bad email"],
+		[502, {}, "Registration failed: Error"],
+	])("%i on register → RineApiError with the unchanged text", async (status, body, text) => {
+		stubFetch(() => ({ status, body }));
+		const error = await register().catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(RineApiError);
+		expect(error).toMatchObject({ status, detail: text });
+	});
+
+	it("test_performRegistration_when_solve_expired_then_the_error_is_a_410_with_the_unchanged_text", async () => {
+		stubFlow({ status: 410, body: {} });
+		const error = await register().catch((e: unknown) => e);
+		expect(error).toMatchObject({ status: 410, detail: "Challenge expired — please try again" });
 	});
 });

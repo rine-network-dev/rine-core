@@ -108,6 +108,7 @@ export async function issueCert(args: {
 	}
 
 	let txtSet = false;
+	let failed = false;
 	try {
 		const setResult = await deps.dnsPost("set", order.dnsChallengeToken);
 		txtSet = true;
@@ -136,7 +137,18 @@ export async function issueCert(args: {
 			consecutive_failures: 0,
 		};
 		return { certPem, keyPem, meta };
+	} catch (err) {
+		failed = true;
+		throw err;
 	} finally {
-		if (txtSet) await deps.dnsPost("clear");
+		if (txtSet) {
+			try {
+				await deps.dnsPost("clear");
+			} catch (clearError) {
+				// The issuance's own failure is the one to report; a TXT the server
+				// could not be told to clear expires there on its own.
+				if (!failed) throw clearError;
+			}
+		}
 	}
 }

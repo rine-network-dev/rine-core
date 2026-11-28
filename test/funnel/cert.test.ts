@@ -34,7 +34,8 @@ import { RineApiError } from "../../src/errors.js";
 // Production-wiring lane (the real dns-challenge POST + LE error tagging). These
 // are the PURE, deterministic pieces — exercised with a fake HttpClient so no
 // test touches the network (the ACME order + propagation poll stay in the E2E suite).
-import { makeDnsPost, tagLeRateLimit } from "../../src/funnel/acme.js";
+import { tagLeRateLimit } from "../../src/funnel/acme.js";
+import { makeDnsPost } from "../../src/funnel/dns-post.js";
 // Module under test — a single barrel so a missing export surfaces as a clear
 // "right reason" failure rather than a runtime TypeError mid-test.
 import {
@@ -357,6 +358,31 @@ describe("issueCert sequence ordering", () => {
 			deps,
 		});
 		expect(dnsPost).toHaveBeenCalledWith("set", "tok-from-le");
+	});
+
+	it("reports the order's own failure when the clear that follows it fails too", async () => {
+		const base = makeIssueDeps();
+		const { deps } = makeIssueDeps({
+			acme: {
+				...base.deps.acme,
+				validate: vi.fn(async () => {
+					throw new Error("LE validation failed");
+				}),
+			},
+			dnsPost: vi.fn(async (action: "set" | "clear") => {
+				if (action === "clear") throw new Error("clear refused");
+				return { status: "set" };
+			}),
+		});
+		await expect(
+			issueCert({
+				handle: AGENT_LABEL,
+				agentId: AGENT_ID,
+				delegationId: DELEGATION_ID,
+				directoryUrl: LE_PROD,
+				deps,
+			}),
+		).rejects.toThrow("LE validation failed");
 	});
 
 	it("clears the TXT in a finally block even when the order FAILS (no lingering challenge record)", async () => {
@@ -1119,6 +1145,34 @@ describe("persisted consecutive_failures across restarts", () => {
 		expect(loadMeta(cfg, AGENT_LABEL, {})?.consecutive_failures).toBe(5);
 	});
 
+	it("test_ensureCert_issuanceFailsAfterAbort_doesNotBumpTheFailureLedger", async () => {
+		saveMeta(cfg, AGENT_LABEL, {}, makeMeta(0, { consecutive_failures: 4 }));
+		const controller = new AbortController();
+		const base = makeIssueDeps();
+		const { deps } = makeIssueDeps({
+			acme: {
+				...base.deps.acme,
+				newOrder: vi.fn(async () => {
+					controller.abort();
+					throw new Error("stopped mid-order");
+				}),
+			},
+		});
+		await expect(
+			ensureCert({
+				handle: AGENT_LABEL,
+				agentId: AGENT_ID,
+				delegationId: DELEGATION_ID,
+				configDir: cfg,
+				options: {},
+				deps,
+				signal: controller.signal,
+			}),
+		).rejects.toThrow("stopped mid-order");
+		expect(loadMeta(cfg, AGENT_LABEL, {})?.consecutive_failures).toBe(4);
+		expect(loadAttemptLedger(cfg, AGENT_LABEL, {}).consecutive_failures).toBe(0);
+	});
+
 	it("a SUCCESSFUL issuance RESETS consecutive_failures to 0", async () => {
 		saveMeta(cfg, AGENT_LABEL, {}, makeMeta(0, { consecutive_failures: 4 }));
 		const { deps } = makeIssueDeps();
@@ -1396,7 +1450,8 @@ function makePostSpy(results: Array<unknown | (() => never)>): {
 			return r;
 		},
 	);
-	return { http: { post } as unknown as HttpClient, post };
+	const http = { post, withSignal: () => http } as unknown as HttpClient;
+	return { http, post };
 }
 
 describe("makeDnsPost — backend dns-challenge POST wiring", () => {
@@ -1418,6 +1473,18 @@ describe("makeDnsPost — backend dns-challenge POST wiring", () => {
 		const { http, post } = makePostSpy([{ status: "cleared" }]);
 		await makeDnsPost(http, AGENT_ID)("clear");
 		expect(post.mock.calls[0]?.[1]).toEqual({ action: "clear" });
+	});
+
+	it("clear: still POSTs after the run's own signal aborted, on a view bound to a timeout instead", async () => {
+		const aborted = AbortSignal.abort();
+		const post = vi.fn(async () => ({ status: "cleared" }));
+		const withSignal = vi.fn(() => ({ post }));
+		const http = { post: vi.fn(), withSignal } as unknown as HttpClient;
+		await makeDnsPost(http, AGENT_ID, {}, aborted)("clear");
+		expect(post).toHaveBeenCalledTimes(1);
+		expect(http.post).not.toHaveBeenCalled();
+		const bound = (withSignal.mock.calls[0] as unknown as [AbortSignal])[0];
+		expect(bound.aborted).toBe(false);
 	});
 
 	it("forwards injected agent auth headers on the dns-challenge POST", async () => {

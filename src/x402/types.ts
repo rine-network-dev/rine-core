@@ -138,4 +138,8 @@ export interface PaymentPolicy {
 	allowedAssets: string[];
 	allowedNetworks: string[];
 	autoPayThreshold: string;
+	/** Whether a quote at or below `autoPayThreshold` may pay without asking (default true). */
+	autoPay?: boolean;
+	/** Whether a quote already paid today may be paid again (default false). */
+	allowRepay?: boolean;
 }

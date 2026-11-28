@@ -7,12 +7,10 @@ import type { AssertionSigner } from "../assertion.js";
 import type { TtlCache } from "../cache.js";
 import { fetchAgentKeys } from "../crypto/agent-keys.js";
 import { KeyChainError, type VerifiedAgentKeys } from "../crypto/key-chain.js";
-import {
-	HttpClient,
-	type HttpClientOptions,
-	fetchOAuthToken,
-} from "../http.js";
+import { HttpClient } from "../http.js";
+import type { HttpClientOptions } from "../http-options.js";
 import { jitteredRefreshMargin } from "../retry.js";
+import { fetchOAuthToken } from "../token.js";
 import { withDeadline } from "./deadline.js";
 import { TokenBucket, createBudgetedFetch } from "./fetch-budget.js";
 import {

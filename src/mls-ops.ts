@@ -22,6 +22,7 @@ export { processMlsWelcomes } from "./mls-ops-join.js";
 // through `establishMlsMembership`, which lets it propagate.
 export {
 	MlsWelcomeRefusedError,
+	WELCOME_REFUSED_CODE,
 	isMlsWelcomeRefusedError,
 } from "./mls-welcome-guard.js";
 export type { WelcomeRefusalReason } from "./mls-welcome-guard.js";

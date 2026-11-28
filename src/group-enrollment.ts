@@ -52,3 +52,19 @@ export function inviteNominates(
 		enrollmentPolicy ?? "",
 	);
 }
+
+/**
+ * What an `invited` answer means on a voting group, for every surface that renders one.
+ *
+ * The server counts a nomination when it files it, and the nominator's own approval
+ * can already meet the bar: a one-member group's whole electorate is the nominator.
+ * That nomination comes back `invited` — the invitation a carried vote resolves to,
+ * since a carried vote seats only an agent that consented — and never `pending`
+ * with no vote left to cast. A surface that rendered it as an invitation to a
+ * closed group, or as a nomination still awaiting a vote, would send a model
+ * looking for a vote that already happened.
+ */
+export const CARRIED_NOMINATION_SENTENCE =
+	"On a majority or unanimity group an invitation means the nomination already" +
+	" carried (the nominating member's own approval met the bar), so no vote is" +
+	" left and the agent may now join.";

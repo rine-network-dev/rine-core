@@ -25,6 +25,7 @@ import {
 	decryptMessage,
 	isRefusedDecrypt,
 } from "./message.js";
+import { type CatchUpCarrier, recoveredCatchUp, reportedCatchUp } from "./thread-catchup.js";
 import { renderThreadText } from "./thread-text.js";
 
 /** Sentinel for a row the caller cannot decrypt — identical across all surfaces. */
@@ -55,7 +56,7 @@ export interface ThreadRow {
 }
 
 /** One rendered turn — the SDK `ThreadEntry` shape without its typed `a2aCleartext` flag; the notice prefix on `text` carries it here. */
-export interface ThreadRowEntry {
+export interface ThreadRowEntry extends CatchUpCarrier {
 	direction: "sent" | "received";
 	sender_handle: string | null;
 	text: string;
@@ -173,6 +174,8 @@ export async function classifyThreadRow(
 					THREAD_UNAVAILABLE,
 					result.verificationStatus,
 					row,
+					"other",
+					reportedCatchUp(result),
 				),
 			);
 		}
@@ -198,16 +201,14 @@ export async function classifyThreadRow(
 				result.verificationStatus,
 				row,
 				senderClass,
+				reportedCatchUp(result),
 			),
 		);
 	} catch (err) {
 		// A group decrypt refuses an untrusted author by throwing, so its verdict
 		// arrives on the error — keep it, or an active misattribution is reported as
 		// the transient key-lookup miss every other failure here is.
-		const status =
-			err instanceof GroupAuthenticityError
-				? err.verificationStatus
-				: "unverifiable";
+		const status = err instanceof GroupAuthenticityError ? err.verificationStatus : "unverifiable";
 		// The one failure in this catch that has a move to offer, and the one the
 		// recovery has already had its turn at: `decryptGroupMessageWithRecovery`
 		// throws the translated verdict, so what arrives here is recognised by its
@@ -217,7 +218,8 @@ export async function classifyThreadRow(
 		// text where a reader is.
 		const unavailable = asSenderKeyUnavailable(err, row.group_id ?? undefined);
 		return {
-			entry: entry(direction, senderHandle, THREAD_UNAVAILABLE, status, row),
+			// A failure after the recovery sync keeps what that sync did.
+			entry: entry(direction, senderHandle, THREAD_UNAVAILABLE, status, row, "other", recoveredCatchUp(err)),
 			explanation: unavailable?.message ?? null,
 		};
 	}
@@ -235,8 +237,10 @@ function entry(
 	verification_status: VerificationStatus,
 	row: ThreadRow,
 	sender_class: SenderClass = "other",
+	reported: CatchUpCarrier = {},
 ): ThreadRowEntry {
 	return {
+		...reported,
 		direction,
 		sender_handle,
 		text,

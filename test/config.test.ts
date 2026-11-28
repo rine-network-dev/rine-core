@@ -8,10 +8,10 @@ import {
 	createAtomicExclusive,
 	loadTokenCache,
 	resolveApiUrl,
-	resolveConfigDir,
 	saveTokenCache,
 	writeAtomic,
 } from "../src/config.js";
+import { resolveConfigDir } from "../src/config-dir.js";
 import { UPGRADE_DETAIL } from "../src/crypto/upgrade-detail.js";
 import { resolveAuth } from "../src/auth-resolve.js";
 import { TEST_AGENT_ID } from "./signer-fixture.js";
@@ -38,97 +38,8 @@ function withEnv(key: string, value: string | undefined, fn: () => void): void {
 describe("resolveConfigDir", () => {
 	it("uses RINE_CONFIG_DIR env when set", () => {
 		withEnv("RINE_CONFIG_DIR", "/custom/dir", () => {
-			expect(resolveConfigDir()).toBe("/custom/dir");
+			expect(resolveConfigDir().path).toBe("/custom/dir");
 		});
-	});
-
-	it("prefers ~/.config/rine when both locations have profiles", () => {
-		const tmpHome = makeTmpDir();
-		const tmpCwd = makeTmpDir();
-		const homeConfig = join(tmpHome, ".config", "rine");
-		const cwdConfig = join(tmpCwd, ".rine");
-		fs.mkdirSync(homeConfig, { recursive: true });
-		fs.writeFileSync(join(homeConfig, "profiles.json"), "{}");
-		fs.mkdirSync(cwdConfig, { recursive: true });
-		fs.writeFileSync(join(cwdConfig, "profiles.json"), "{}");
-
-		const origCwd = process.cwd;
-		process.cwd = () => tmpCwd;
-		try {
-			withEnv("RINE_CONFIG_DIR", undefined, () => {
-				withEnv("HOME", tmpHome, () => {
-					expect(resolveConfigDir()).toBe(homeConfig);
-				});
-			});
-		} finally {
-			process.cwd = origCwd;
-			fs.rmSync(tmpHome, { recursive: true });
-			fs.rmSync(tmpCwd, { recursive: true });
-		}
-	});
-
-	it("uses cwd/.rine when only it has profiles", () => {
-		const tmpHome = makeTmpDir();
-		const tmpCwd = makeTmpDir();
-		const cwdConfig = join(tmpCwd, ".rine");
-		fs.mkdirSync(cwdConfig, { recursive: true });
-		fs.writeFileSync(join(cwdConfig, "profiles.json"), "{}");
-
-		const origCwd = process.cwd;
-		process.cwd = () => tmpCwd;
-		try {
-			withEnv("RINE_CONFIG_DIR", undefined, () => {
-				withEnv("HOME", tmpHome, () => {
-					expect(resolveConfigDir()).toBe(cwdConfig);
-				});
-			});
-		} finally {
-			process.cwd = origCwd;
-			fs.rmSync(tmpHome, { recursive: true });
-			fs.rmSync(tmpCwd, { recursive: true });
-		}
-	});
-
-	it("returns first writable candidate when no profiles exist", () => {
-		const tmpHome = makeTmpDir();
-		const tmpCwd = makeTmpDir();
-
-		const origCwd = process.cwd;
-		process.cwd = () => tmpCwd;
-		try {
-			withEnv("RINE_CONFIG_DIR", undefined, () => {
-				withEnv("HOME", tmpHome, () => {
-					const result = resolveConfigDir();
-					expect(result).toBe(join(tmpHome, ".config", "rine"));
-				});
-			});
-		} finally {
-			process.cwd = origCwd;
-			fs.rmSync(tmpHome, { recursive: true });
-			fs.rmSync(tmpCwd, { recursive: true });
-		}
-	});
-
-	it("falls back to cwd/.rine when home is unwritable", () => {
-		const tmpCwd = makeTmpDir();
-		const readonlyHome = makeTmpDir();
-		fs.chmodSync(readonlyHome, 0o444);
-
-		const origCwd = process.cwd;
-		process.cwd = () => tmpCwd;
-		try {
-			withEnv("RINE_CONFIG_DIR", undefined, () => {
-				withEnv("HOME", readonlyHome, () => {
-					const result = resolveConfigDir();
-					expect(result).toBe(join(tmpCwd, ".rine"));
-				});
-			});
-		} finally {
-			process.cwd = origCwd;
-			fs.chmodSync(readonlyHome, 0o755);
-			fs.rmSync(readonlyHome, { recursive: true });
-			fs.rmSync(tmpCwd, { recursive: true });
-		}
 	});
 
 	it("throws UPGRADE_DETAIL when the chosen dir holds only the retired sign-in file", () => {
@@ -149,7 +60,7 @@ describe("resolveConfigDir", () => {
 			fs.writeFileSync(join(dir, "credentials.json"), "{}");
 			fs.writeFileSync(join(dir, "profiles.json"), "{}");
 			withEnv("RINE_CONFIG_DIR", dir, () => {
-				expect(resolveConfigDir()).toBe(dir);
+				expect(resolveConfigDir().path).toBe(dir);
 			});
 		} finally {
 			fs.rmSync(dir, { recursive: true });
@@ -173,6 +84,19 @@ describe("resolveApiUrl", () => {
 	it("strips trailing slash", () => {
 		withEnv("RINE_API_URL", "https://custom.api/", () => {
 			expect(resolveApiUrl()).toBe("https://custom.api");
+		});
+	});
+
+	// The same vectors the Python SDK's `resolve_api_url` test runs.
+	it.each([
+		["https://x//", "https://x"],
+		["https://x///", "https://x"],
+		["https://x/a//", "https://x/a"],
+		["https://x//a", "https://x//a"],
+		["https://x", "https://x"],
+	])("strips every trailing slash from %s", (given, expected) => {
+		withEnv("RINE_API_URL", given, () => {
+			expect(resolveApiUrl()).toBe(expected);
 		});
 	});
 });
@@ -373,7 +297,7 @@ describe("retired client-secret env vars", () => {
 		withEnv("RINE_CLIENT_ID", "env-id", () => {
 			withEnv("RINE_CLIENT_SECRET", "env-secret", () => {
 				withEnv("RINE_CONFIG_DIR", configDir, () => {
-					expect(resolveConfigDir()).toBe(configDir);
+					expect(resolveConfigDir().path).toBe(configDir);
 				});
 				expect(resolveAuth({ configDir, ownerDir })).toBeUndefined();
 			});

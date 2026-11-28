@@ -1,27 +1,18 @@
+import type { HttpMethod } from "./admin-routes.js";
 import type { AgentKeysResponse } from "./api-types.js";
 import { TtlCache } from "./cache.js";
-import { pinsFor, sharePins } from "./crypto/key-pins.js";
+import { pinsFor, seedOwnPins, sharePins } from "./crypto/key-pins.js";
 import { rineErrorFromResponse } from "./errors.js";
-import type { HttpClientOptions, TokenFn } from "./http-options.js";
+import type { HttpClientOptions, LocalAgent, TokenFn } from "./http-options.js";
+import { urlWithQuery } from "./http-url.js";
 import { MAX_RETRY_WAIT_MS, retryAfterMsFromResponse } from "./retry.js";
+import { Tier, requestScope } from "./route-tier.js";
 import { sleep } from "./timing.js";
 
-// The token helpers live in token.ts and are reachable from "./http.js" too.
-export { fetchOAuthToken, getOrRefreshToken } from "./token.js";
-
-export type { HttpClientOptions, TokenFn } from "./http-options.js";
-
-/** Pin `client`'s own org and agent ids into its key-chain pins. */
-export function seedOwnPins(
-	client: object,
-	own: NonNullable<HttpClientOptions["ownIdentity"]>,
-): void {
-	const pins = pinsFor(client);
-	pins.ownOrgId = own.orgId;
-	for (const id of own.agentIds) pins.ownAgentIds.add(id);
-}
-
 export class HttpClient {
+	private readonly opts: HttpClientOptions;
+	/** Set on an {@link asAdmin} view: every request signs at this tier. */
+	private forcedTier: Tier | undefined;
 	private readonly baseUrl: string;
 	private readonly tokenFn: TokenFn;
 	private readonly canRefresh: boolean;
@@ -32,6 +23,7 @@ export class HttpClient {
 	readonly keyCache: TtlCache<AgentKeysResponse>;
 
 	constructor(opts: HttpClientOptions) {
+		this.opts = opts;
 		this.baseUrl = opts.apiUrl;
 		this.tokenFn = opts.tokenFn;
 		this.canRefresh = opts.canRefresh ?? true;
@@ -44,28 +36,21 @@ export class HttpClient {
 	}
 
 	private async request(
-		method: string,
+		method: HttpMethod,
 		path: string,
 		body?: unknown,
 		params?: Record<string, string | number | boolean>,
 		extraHeaders?: Record<string, string>,
 	): Promise<unknown> {
-		let url = this.baseUrl + path;
-		if (params) {
-			const qs = new URLSearchParams(
-				Object.entries(params)
-					.filter(([, v]) => v !== undefined && v !== null)
-					.map(([k, v]) => [k, String(v)]),
-			).toString();
-			if (qs) url += `?${qs}`;
-		}
+		const url = urlWithQuery(this.baseUrl, path, params);
 
-		const doFetch = async (force?: boolean): Promise<Response> => {
-			const token = await this.tokenFn(force);
+		const doFetch = async (force = false): Promise<Response> => {
+			const merged = { ...this.defaultHeaders, ...extraHeaders };
+			const scope = requestScope(method, path, merged, this.forcedTier);
+			const token = await this.tokenFn(force, scope);
 			const headers: Record<string, string> = {
 				Authorization: `Bearer ${token}`,
-				...this.defaultHeaders,
-				...extraHeaders,
+				...merged,
 			};
 			if (body !== undefined) {
 				headers["Content-Type"] = "application/json";
@@ -100,6 +85,42 @@ export class HttpClient {
 		if (!res.ok) throw await rineErrorFromResponse(res);
 		if (res.status === 204) return undefined;
 		return res.json();
+	}
+
+	/**
+	 * A view of this client whose every request signs at the admin tier, sharing
+	 * its headers, key cache and pins. For the flows that must act as the org or
+	 * branch whatever the route: an admin command, or listing sibling agents.
+	 */
+	asAdmin(): HttpClient {
+		return this.view(this.defaultSignal, Tier.Admin);
+	}
+
+	/**
+	 * A view of this client whose requests abort on `signal` instead of this
+	 * client's own (none, when omitted), for the one call that has to outlive a
+	 * stop, such as cleaning up a record a cancelled run left behind.
+	 */
+	withSignal(signal?: AbortSignal): HttpClient {
+		return this.view(signal, this.forcedTier);
+	}
+
+	private view(signal: AbortSignal | undefined, tier: Tier | undefined): HttpClient {
+		const view = new HttpClient({
+			...this.opts,
+			signal,
+			defaultHeaders: this.defaultHeaders,
+			keyCache: this.keyCache,
+			keyPins: pinsFor(this),
+			ownIdentity: undefined,
+		});
+		view.forcedTier = tier;
+		return view;
+	}
+
+	/** The agent this client's dir signs agent-tier requests as, when it signs per tier. */
+	localAgent(): LocalAgent | undefined {
+		return this.opts.localAgent?.();
 	}
 
 	get(

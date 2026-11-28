@@ -16,11 +16,8 @@ import {
 import { EscrowLoss, writeGap } from "../src/mls-escrow-gap.js";
 import { PHRASE_FILE, ROOT_KEY_FILE, loadRoot } from "../src/owner.js";
 import { loadProfiles } from "../src/profiles.js";
-import {
-	AgentRecoveryStatus,
-	NO_ORG_FOR_PHRASE,
-	performRecovery,
-} from "../src/recover.js";
+import { NO_ORG_FOR_PHRASE, performRecovery } from "../src/recover.js";
+import { AgentRecoveryStatus } from "../src/recover-agent.js";
 import { World } from "./crypto/world.js";
 
 const API_URL = "https://api.test";

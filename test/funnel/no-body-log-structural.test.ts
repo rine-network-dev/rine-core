@@ -38,7 +38,15 @@ const RELAY_MODULES = [
 	"tls-listener.ts",
 	"edge-pipe.ts",
 	"tunnel.ts",
-	"hook-create.ts",
+	"hooks.ts",
+	"relay-preflight.ts",
+	"relay-run.ts",
+	"relay-run-cert.ts",
+	"relay-run-hook.ts",
+	"relay-run-reconnect.ts",
+	"relay-run-tier.ts",
+	"relay-run-types.ts",
+	"relay-seams.ts",
 ] as const;
 
 // Identifier names that hold the raw body / decrypted payload / HMAC secret /

@@ -1,15 +1,12 @@
-import * as fs from "node:fs";
-import { join } from "node:path";
-import { writeAtomic } from "../config.js";
-import { validatePathId } from "../crypto/keys.js";
 import {
 	CANONICAL_DECIMALS,
 	isAssetAllowed,
 	parseUnits,
 	requirementCanonicalAmount,
 } from "./assets.js";
-// Journal read/write + the reserve-under-lock commit live in ./spend-journal.js so
-// this file stays focused on policy shape/enforcement.
+// Journal read/write + the reserve-under-lock commit live in ./spend-journal.js, the
+// file on disk in ./policy-store.js and its signature in ./policy-trust.js, so this
+// file stays focused on policy shape/enforcement.
 import { X402Error, X402_ERROR } from "./errors.js";
 import {
 	type PaymentPolicy,
@@ -79,11 +76,15 @@ export function enforcePolicy(
 	}
 }
 
-/** Whether a requirement is at/below the auto-pay threshold (policy required). */
+/**
+ * Whether a requirement may pay without asking: the policy allows auto-pay
+ * (`autoPay` is not `false`) and the amount is at/below the threshold.
+ */
 export function isAutoPayable(
 	policy: PaymentPolicy,
 	req: PaymentRequirements,
 ): boolean {
+	if (policy.autoPay === false) return false;
 	const threshold = parseUnits(policy.autoPayThreshold, CANONICAL_DECIMALS);
 	return requirementCanonicalAmount(req) <= threshold;
 }
@@ -111,33 +112,12 @@ export function validatePolicy(policy: PaymentPolicy): void {
 	}
 	assertStringArray(policy.allowedAssets, "allowedAssets");
 	assertStringArray(policy.allowedNetworks, "allowedNetworks");
-}
-
-function policyPath(configDir: string, agentId: string): string {
-	validatePathId(agentId, "agent ID");
-	return join(configDir, "keys", agentId, "payments.json");
-}
-
-export function loadPolicy(
-	configDir: string,
-	agentId: string,
-): PaymentPolicy | null {
-	try {
-		return JSON.parse(
-			fs.readFileSync(policyPath(configDir, agentId), "utf-8"),
-		) as PaymentPolicy;
-	} catch {
-		return null;
+	for (const field of ["autoPay", "allowRepay"] as const) {
+		if (policy[field] !== undefined && typeof policy[field] !== "boolean") {
+			throw new X402Error(
+				X402_ERROR.INVALID_POLICY,
+				`Policy field '${field}' must be a boolean`,
+			);
+		}
 	}
-}
-
-export function savePolicy(
-	configDir: string,
-	agentId: string,
-	policy: PaymentPolicy,
-): void {
-	validatePolicy(policy);
-	const dir = join(configDir, "keys", agentId);
-	fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-	writeAtomic(policyPath(configDir, agentId), JSON.stringify(policy, null, 2));
 }

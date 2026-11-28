@@ -1,0 +1,70 @@
+import { OperationId } from "./ids.js";
+import { OpTier, type OperationDef, Risk } from "./types.js";
+
+/**
+ * Local operations on the config dir. The ones that read or write root material
+ * are Admin even though they call no admin route.
+ */
+export const LOCAL_OPERATIONS = {
+	[OperationId.CatalogList]: {
+		tier: OpTier.Agent,
+		risk: Risk.Read,
+		cli: "catalog",
+	},
+	[OperationId.IdentityShow]: {
+		tier: OpTier.Agent,
+		risk: Risk.Read,
+		cli: "identity show",
+	},
+	[OperationId.IdentityList]: {
+		tier: OpTier.Agent,
+		risk: Risk.Read,
+		cli: "identity list",
+	},
+	[OperationId.IdentityBind]: {
+		tier: OpTier.Agent,
+		risk: Risk.SelfWrite,
+		cli: "identity bind",
+	},
+	[OperationId.IdentityUnbind]: {
+		tier: OpTier.Agent,
+		risk: Risk.SelfWrite,
+		cli: "identity unbind",
+	},
+	[OperationId.IdentityAdopt]: {
+		tier: OpTier.Agent,
+		risk: Risk.SelfWrite,
+		cli: "identity adopt",
+	},
+	[OperationId.Register]: {
+		tier: OpTier.Admin,
+		risk: Risk.SelfWrite,
+		cli: "register",
+	},
+	[OperationId.Onboard]: {
+		tier: OpTier.Admin,
+		risk: Risk.SelfWrite,
+		mcp: "rine_onboard",
+		cli: "onboard",
+	},
+	[OperationId.IdentityNew]: {
+		tier: OpTier.Admin,
+		risk: Risk.SelfWrite,
+		cli: "identity new",
+	},
+	[OperationId.KeysExport]: {
+		tier: OpTier.Admin,
+		risk: Risk.Outward,
+		cli: "keys export",
+	},
+	[OperationId.KeysImport]: {
+		tier: OpTier.Admin,
+		risk: Risk.SelfWrite,
+		cli: "keys import",
+	},
+	[OperationId.AuthToken]: {
+		tier: OpTier.Admin,
+		risk: Risk.Outward,
+		cli: "auth token",
+	},
+} satisfies Partial<Record<OperationId, OperationDef>>;

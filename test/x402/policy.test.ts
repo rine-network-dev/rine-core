@@ -3,12 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { X402Error, X402_ERROR } from "../../src/x402/errors.js";
-import {
-	enforcePolicy,
-	isAutoPayable,
-	loadPolicy,
-	savePolicy,
-} from "../../src/x402/policy.js";
+import { enforcePolicy, isAutoPayable } from "../../src/x402/policy.js";
+import { loadPolicy, savePolicy } from "../../src/x402/policy-store.js";
 import type {
 	PaymentPolicy,
 	PaymentRequirements,

@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ConfigDir, ConfigDirSource, configDirAt } from "../src/config-location.js";
 import { phraseFromEntropy, toBase64Url } from "../src/crypto/index.js";
 import {
 	PHRASE_FILE,
@@ -24,6 +25,7 @@ beforeEach(() => {
 afterEach(() => {
 	fs.rmSync(tmp, { recursive: true, force: true });
 	vi.restoreAllMocks();
+	vi.unstubAllEnvs();
 });
 
 describe("saveRoot / loadRoot", () => {
@@ -77,38 +79,64 @@ describe("saveRoot / loadRoot", () => {
 });
 
 describe("assertOwnerDirAllowed", () => {
+	const runtime = () => configDirAt(join(tmp, "runtime"));
+
 	it("test_assertOwnerDirAllowed_when_dir_is_inside_a_git_worktree_then_throws", () => {
 		const repo = join(tmp, "repo");
 		fs.mkdirSync(join(repo, ".git"), { recursive: true });
-		expect(() => assertOwnerDirAllowed(join(repo, "owner"))).toThrow(/git worktree/);
-	});
-
-	it("test_assertOwnerDirAllowed_when_dir_is_cwd_dot_rine_then_throws", () => {
-		const cwd = join(tmp, "project");
-		fs.mkdirSync(cwd, { recursive: true });
-		vi.spyOn(process, "cwd").mockReturnValue(cwd);
-		expect(() => assertOwnerDirAllowed(join(cwd, ".rine", "owner"))).toThrow(
-			/project \.rine/,
-		);
+		expect(() => assertOwnerDirAllowed(join(repo, "owner"), runtime())).toThrow(/git worktree/);
 	});
 
 	it("test_assertOwnerDirAllowed_when_a_symlink_leads_into_a_git_worktree_then_throws", () => {
 		const repo = join(tmp, "repo");
 		fs.mkdirSync(join(repo, ".git"), { recursive: true });
 		fs.symlinkSync(repo, join(tmp, "link"));
-		expect(() => assertOwnerDirAllowed(join(tmp, "link", "owner"))).toThrow(/git worktree/);
+		expect(() => assertOwnerDirAllowed(join(tmp, "link", "owner"), runtime())).toThrow(
+			/git worktree/,
+		);
 	});
 
 	it("test_assertOwnerDirAllowed_when_dir_equals_or_contains_the_config_dir_then_throws", () => {
 		const config = join(tmp, "outer", "config");
 		fs.mkdirSync(config, { recursive: true });
-		expect(() => assertOwnerDirAllowed(config, config)).toThrow(/config/);
-		expect(() => assertOwnerDirAllowed(join(tmp, "outer"), config)).toThrow(/config/);
-		expect(() => assertOwnerDirAllowed(join(config, "owner"), config)).toThrow(/config/);
+		const dir = configDirAt(config);
+		expect(() => assertOwnerDirAllowed(config, dir)).toThrow(/config/);
+		expect(() => assertOwnerDirAllowed(join(tmp, "outer"), dir)).toThrow(/config/);
+		expect(() => assertOwnerDirAllowed(join(config, "owner"), dir)).toThrow(/config/);
+	});
+
+	it("test_assertOwnerDirAllowed_when_dir_is_inside_the_shown_path_of_a_linked_config_dir_then_throws", () => {
+		const store = join(tmp, "store", "entry");
+		const project = join(tmp, "project");
+		fs.mkdirSync(store, { recursive: true });
+		fs.mkdirSync(project);
+		const link = join(project, ".rine");
+		const dir = new ConfigDir(store, link, ConfigDirSource.Project);
+		// The link is not in place yet: the dir named by `shown` is judged by its own path too.
+		expect(() => assertOwnerDirAllowed(join(link, "owner"), dir)).toThrow(
+			/runtime config directory/,
+		);
+	});
+
+	it("test_assertOwnerDirAllowed_when_dir_is_inside_the_identity_store_then_throws_naming_the_env_var", () => {
+		vi.stubEnv("HOME", join(tmp, "home"));
+		const entry = join(tmp, "home", ".config", "rine-ids", "other");
+		fs.mkdirSync(entry, { recursive: true });
+		expect(() => assertOwnerDirAllowed(join(entry, "owner"), runtime())).toThrow(
+			/inside the identity store .*every agent runtime reads there\. Set RINE_OWNER_DIR to a directory outside ~\/\.config\/rine-ids, such as ~\/\.config\/rine-owner\./,
+		);
+	});
+
+	it("test_assertOwnerDirAllowed_when_the_project_rine_is_not_the_config_dir_then_passes", () => {
+		const cwd = join(tmp, "project");
+		fs.mkdirSync(join(cwd, ".rine"), { recursive: true });
+		vi.spyOn(process, "cwd").mockReturnValue(cwd);
+		expect(() => assertOwnerDirAllowed(join(cwd, ".rine", "owner"), runtime())).not.toThrow();
 	});
 
 	it("test_assertOwnerDirAllowed_when_dir_is_a_plain_temp_dir_then_passes", () => {
-		expect(() => assertOwnerDirAllowed(join(tmp, "owner"))).not.toThrow();
+		vi.stubEnv("HOME", join(tmp, "home"));
+		expect(() => assertOwnerDirAllowed(join(tmp, "owner"), runtime())).not.toThrow();
 	});
 });
 

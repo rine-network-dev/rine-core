@@ -62,23 +62,32 @@ export type {
 export { TtlCache } from "./cache.js";
 export {
 	DEFAULT_API_URL,
-	PROFILES_FILE,
 	cacheToken,
 	createAtomicExclusive,
 	loadTokenCache,
 	resolveApiUrl,
-	resolveConfigDir,
 	saveTokenCache,
 	writeAtomic,
 } from "./config.js";
+export { CONFIG_DIR_ENV, ConfigDir, ConfigDirSource, DEFAULT_PROFILE, PROFILES_FILE, PROJECT_CONFIG_DIR, PROJECT_DIR_ENV, configDirAt, globalConfigDir, identityStoreDir, ownerDirDefault, ownerStoreDir, projectLinkPath, projectLinkRefusal, projectWalkStart } from "./config-location.js";
+export { resolveConfigDir, verifiedProjectDir } from "./config-dir.js";
+export { ADOPT_COMMAND, ProjectDirRefusalCode, ProjectDirRefusedError, refusalText, type PinDetails, type RefusedProjectDir } from "./project-dir-refusal.js";
+export { IDENTITY_FILE, IdentityFileError, checkIdentityCopy, readIdentityFile, readIdentityLoosely, readProjectIdentityFile, type IdentityFile } from "./identity-record.js";
+export { writeIdentityFile } from "./identity-file.js";
+export { BOUND_DIRS_FILE, BoundDirsError, PROJECT_ENTRY_PREFIX, boundDirsPath, linksIntoStore, linksToProjectEntry, readBoundDirs, type BoundDir, type BoundDirs } from "./bound-dirs.js";
+export { forgetBoundDir, recordBoundDir } from "./bound-dirs-write.js";
+export { leadsNowhere, ownedByUs, writableByOthers } from "./owned-file.js";
+export { describeProjectDirIdentity, projectDirIdentity, type ProjectDirIdentity } from "./project-dir-identity.js";
+export { ADMIN_ROUTES, HttpMethod, type AdminRoute, type RouteTemplate } from "./admin-routes.js";
+export { Tier, requestScope, routeTier, tierOfRoutes, type TokenScope } from "./route-tier.js";
+export { ADMIN_TIER_UNAVAILABLE, AdminTierUnavailableError, createTierTokenFn, siblingRefusal, type TierAuth } from "./auth-tier.js";
+export { OPERATIONS, OperationId, OpTier, Risk, listOperations, operationByCli, operationByMcp, type Operation, type OperationEntry, type SdkAdminNames } from "./operations/index.js";
+export { AGENT_ONLY_ENV, ENFORCE_OVERSIGHT_ENV, SPEND_POLICY_ENV, ConsentEnvError, SpendPolicyMode, agentOnlyFromEnv, oversightFromEnv, spendPolicyModeFromEnv, switchFromEnv } from "./consent-env.js";
+export { OversightState, actingAgentOversight } from "./oversight.js";
 export { isRefusalStatus, isUnavailableStatus, jitteredRefreshMargin, retryAfterMsFromError } from "./retry.js";
-export {
-	HttpClient,
-	fetchOAuthToken,
-	getOrRefreshToken,
-	seedOwnPins,
-} from "./http.js";
-export type { HttpClientOptions, TokenFn } from "./http.js";
+export { HttpClient } from "./http.js";
+export type { HttpClientOptions, LocalAgent, TokenFn } from "./http-options.js";
+export { fetchOAuthToken, getOrRefreshToken } from "./token.js";
 export {
 	UUID_RE,
 	normalizeHandle,
@@ -102,8 +111,8 @@ export {
 	unknownHandleRefusal,
 } from "./actor.js";
 export type { ActorOrigin, ActorSurface, ResolvedActor } from "./actor.js";
+export { AGENT_ONLY_LIST_NOTICE, actingRoster, fetchAgents, findInAgents, localActorId, orgRosterClient, orgRosterTier } from "./acting-roster.js";
 export {
-	fetchAgents,
 	invalidAgentIdentifierRefusal,
 	resolveActor,
 	resolveAgent,
@@ -115,6 +124,8 @@ export {
 	GROUP_ROSTER_LEAD,
 	NEITHER_NAMESPACE_LEAD,
 	NO_GROUPS_IN_ORG,
+	isBareReference,
+	isSigilGroupReference,
 	matchGroupByName,
 	recipientGroupForBareName,
 	unknownGroupRefusal,
@@ -179,7 +190,7 @@ export type {
 	GroupAdmissionReport,
 	GroupAdmissionSkipReason,
 } from "./group-admission.js";
-export { VOTING_ENROLLMENT_POLICIES, inviteNominates } from "./group-enrollment.js";
+export { CARRIED_NOMINATION_SENTENCE, VOTING_ENROLLMENT_POLICIES, inviteNominates } from "./group-enrollment.js";
 export { encryptionLine, groupEncryption } from "./group-format.js";
 export { GroupPostingRefusedError, PostingRefusal, assertGroupPostable, isGroupPostingRefusedError, postingLine, unreadableByOrgsSentence } from "./group-postable.js";
 export { isCached } from "./sender-key-negative-cache.js";
@@ -357,7 +368,7 @@ export { ENCRYPTION_VERSION_HYBRID_V2 } from "./crypto/hybrid.js";
 export { ingestSenderKeyDistribution } from "./crypto/ingest.js";
 export { JwsTyp, signJws } from "./crypto/jws.js";
 export { KeyChainError } from "./crypto/key-chain.js";
-export { KeyPins, pinsFor } from "./crypto/key-pins.js";
+export { KeyPins, pinsFor, seedOwnPins } from "./crypto/key-pins.js";
 export {
 	agentKeysExist,
 	agentKeysFromDerived,
@@ -387,6 +398,7 @@ export { assertNoMlsDowngrade } from "./crypto/mls-downgrade.js";
 export {
 	MLS_ERR_GROUP_INACTIVE,
 	MLS_ERR_PROTOCOL,
+	MLS_ERR_ROTATED_LEAF,
 	MLS_ERR_STORE,
 	mlsErrorCode,
 } from "./crypto/mls-errors.js";
@@ -396,7 +408,11 @@ export {
 	MlsInitInFlightError,
 	isMlsInitInFlightError,
 } from "./crypto/mls-init-in-flight.js";
-export { KEY_NOT_CURRENT_MESSAGE } from "./crypto/mls-key-not-current.js";
+export {
+	KEY_NOT_CURRENT_MESSAGE,
+	MLS_ERR_KEY_NOT_CURRENT,
+	MlsKeyNotCurrentError,
+} from "./crypto/mls-key-not-current.js";
 export {
 	deleteMlsState,
 	holdsMlsState,
@@ -420,7 +436,7 @@ export {
 	recipientKeyWords,
 	sealBranchBundle,
 } from "./crypto/recipient-key.js";
-export { encryptGroupMessage } from "./crypto/sender-key-seal.js";
+export { UnpersistedSenderKeyStateError, encryptGroupMessage } from "./crypto/sender-key-seal.js";
 export {
 	loadSenderKeyStates,
 	saveSenderKeyState,
@@ -429,9 +445,15 @@ export {
 export { generateSenderKey } from "./crypto/sender-keys.js";
 export { THREAD_UNAVAILABLE } from "./crypto/thread-row.js";
 export { decryptThreadRows } from "./crypto/thread.js";
-export { verificationWordsForKey } from "./crypto/verification-words.js";
+export { catchUpFields, foldCatchUps, recoveredCatchUp, reportedCatchUp, splitThreadCatchUp } from "./crypto/thread-catchup.js";
+export {
+	compareVerificationWords,
+	verificationWordsForJwk,
+	verificationWordsForKey,
+} from "./crypto/verification-words.js";
 export {
 	createWallet,
+	deriveEvmAddress,
 	getWalletAddress,
 	loadWalletKey,
 	walletKeyExists,
@@ -468,13 +490,23 @@ export type { OpenMlsClientOptions } from "./crypto/mls.js";
 export type { RecipientKey } from "./crypto/recipient-key.js";
 export type { SenderKeyState } from "./crypto/sender-keys.js";
 export type { ThreadRow, ThreadRowEntry } from "./crypto/thread-row.js";
+export type { CatchUpCarrier, ThreadCatchUp } from "./crypto/thread-catchup.js";
 export type {
 	VerificationWordsComparison,
 	VerificationWordsStatus,
 } from "./crypto/verification-words.js";
 export { decryptGroupMessage } from "./message-group.js";
 export { encryptMlsGroupMessage } from "./message-mls.js";
-export { requirementAmount } from "./x402/assets.js";
+export {
+	CANONICAL_DECIMALS,
+	KNOWN_ASSETS,
+	chainIdFromCaip2,
+	isAssetAllowed,
+	parseUnits,
+	requirementAmount,
+	requirementCanonicalAmount,
+} from "./x402/assets.js";
+export type { KnownAsset } from "./x402/assets.js";
 export { X402Error, X402_ERROR } from "./x402/errors.js";
 export {
 	parseFacilitatorHeaders,
@@ -506,12 +538,14 @@ export {
 	resolvePayeeRequirement,
 	settleToReceipt,
 } from "./x402/payee-settle.js";
-export {
-	enforcePolicy,
-	isAutoPayable,
-	loadPolicy,
-	savePolicy,
-} from "./x402/policy.js";
+export { enforcePolicy, isAutoPayable, validatePolicy } from "./x402/policy.js";
+export { loadReferencedQuote } from "./x402/quote-ref.js";
+export type { ReferencedQuote } from "./x402/quote-ref.js";
+export { sealedX402Body } from "./x402/sealed-body.js";
+export { PAY_CONFIRM_WHY, PayConfirm, paymentConfirmReason, requireNoPersonNeeded } from "./x402/pay-confirm.js";
+export { decideSpend, type SpendDecision } from "./x402/decide-spend.js";
+export { PolicyTrust, loadPolicyWithTrust, signPolicy, type KeysClient, type PolicyRead } from "./x402/policy-trust.js";
+export { StoredPolicyKind, loadPolicy, readStoredPolicy, saveSignedPolicy, savePolicy, savePolicyUnlessSigned } from "./x402/policy-store.js";
 export { reconcilePayment } from "./x402/reconcile.js";
 export {
 	requireVerifiedPlaintext,
@@ -520,6 +554,7 @@ export {
 export {
 	CorruptSpendJournalError,
 	readDailySpent,
+	recordSpend,
 	reserveSpend,
 } from "./x402/spend-journal.js";
 export { x402ThreadStatus } from "./x402/thread-state.js";
@@ -529,6 +564,7 @@ export {
 	X402_QUOTE_REF_KEY,
 	X402_RAIL,
 	X402_STATUS,
+	X402_SUPPORTED_SCHEMES,
 	X402_VERSION,
 } from "./x402/types.js";
 export type { X402ErrorCode } from "./x402/errors.js";
@@ -573,10 +609,13 @@ export { ensureCert } from "./funnel/cert.js";
 export { agentLabel } from "./funnel/csr.js";
 export { makeEdgePipeFactory } from "./funnel/edge-pipe.js";
 export {
+	AGENT_ID_SENTENCE,
 	deleteHookSecret,
+	funnelAgentId,
 	funnelSecretDir,
 	generateHookSecret,
 	hookNameError,
+	hookNamePatternError,
 	hookSecretPath,
 	loadHookSecret,
 	saveHookSecret,
@@ -617,6 +656,7 @@ export {
 	fetchMlsIdentities,
 	initMlsGroup,
 	isMlsWelcomeRefusedError,
+	WELCOME_REFUSED_CODE,
 	isSeated,
 	needsMlsKeyPackageCutover,
 	orphanLeaves,
@@ -643,6 +683,7 @@ export type {
 	WelcomeRefusalReason,
 } from "./mls-ops.js";
 export {
+	MLS_RESYNC_UNAVAILABLE_CODE,
 	MlsResyncUnavailableError,
 	isMlsResyncRequired,
 	isMlsResyncUnavailable,
@@ -678,7 +719,7 @@ export {
 	SeatUpdateStatus,
 } from "./mls-seat-update.js";
 export type { RotationSettlement, SeatUpdate } from "./mls-seat-update.js";
-export { seatUpdateLine } from "./mls-seat-sentences.js";
+export { catchUpNote, seatUpdateLine } from "./mls-seat-sentences.js";
 export { settleRotation } from "./mls-seat-sweep.js";
 export { rotateAgentWithSeats } from "./agent-rotate-seats.js";
 export type { RotationReport } from "./agent-rotate-seats.js";
@@ -710,7 +751,7 @@ export type {
 // predicate over an error, not a verb, and the verbs are what `mls-ops.js`
 // gathers.
 export { isEpochConflict } from "./mls-commit.js";
-export { PrincipalKind, parsePrincipal, principalString } from "./principal.js";
+export { MAIN_BRANCH, PrincipalKind, parsePrincipal, principalString } from "./principal.js";
 export type { Principal } from "./principal.js";
 export {
 	agentSigner,
@@ -723,23 +764,27 @@ export type { AssertionSigner } from "./assertion.js";
 export {
 	CorruptProfilesError,
 	addProfileIfAbsent,
-	DEFAULT_PROFILE,
 	getProfile,
 	loadProfiles,
 	saveProfiles,
 } from "./profiles.js";
 export {
+	OWNER_DIR_ENV,
 	PHRASE_FILE,
 	PHRASE_INSTRUCTION,
+	assertFreshOwnerDir,
+	assertOwnerDirAllowed,
 	hasRoot,
 	ownerDirNotice,
 	readOwnerPhrase,
 	resolveOwnerDir,
 	saveRoot,
 } from "./owner.js";
-export { loadCustody, loadOrgFromOwner } from "./custody.js";
-export type { Custody, CustodyDirs } from "./custody.js";
-export { AGENT_ONLY_OWNER_DIR, resolveAuth } from "./auth-resolve.js";
+export { NoCustodyError, assertCustody, loadCustody, loadOrgFromOwner } from "./custody.js";
+export type { Custody, CustodyDirs, CustodyReadDirs } from "./custody.js";
+export { describeTiers } from "./auth-describe.js";
+export type { Tiers } from "./auth-describe.js";
+export { AGENT_ONLY_OWNER_DIR, agentTierProfile, resolveAgentAuth, resolveAuth } from "./auth-resolve.js";
 export type { AgentOnlyDirs, AuthDirs, ResolvedAuth } from "./auth-resolve.js";
 export { agentCreateRequest, agentRotateRequest } from "./agent-body.js";
 export type {
@@ -807,9 +852,12 @@ export {
 	lookupCounterparty, putAllow, removeDomain, verifyDomain,
 	type AllowEntry, type AllowPage, type AllowWrite, type CounterpartyLookup, type DomainView,
 } from "./org-allow.js";
-export { AgentRecoveryStatus, performRecovery } from "./recover.js";
-export type { AgentRecovery, RecoveryReport } from "./recover.js";
+export { NO_ORG_FOR_PHRASE, PhraseError, performRecovery } from "./recover.js";
+export type { RecoveryReport } from "./recover.js";
+export { AgentRecoveryStatus, checkAgentRecovery, deriveOrgBranches } from "./recover-agent.js";
+export type { AgentRecovery, CheckedAgent } from "./recover-agent.js";
 export { restoreOwnerFromPhrase } from "./recover-owner.js";
+export { findOrgAgent, removeAgentKeys, restoreAgentInto, seatRestoredAgents } from "./restore-agent.js";
 export { ReseatStatus, reseatClosedGroups } from "./recover-reseat.js";
 export type { GroupReseat } from "./recover-reseat.js";
 export {
@@ -865,8 +913,35 @@ export type {
 	GroupEncryptionVersion,
 } from "./encryption-versions.js";
 export { fetchGroupMembers } from "./group-members.js";
-export { createHook } from "./funnel/hook-create.js";
-export type { HookCreateResult } from "./funnel/hook-create.js";
+export { agentLabelFor } from "./funnel/agent-label.js";
+export { createHook, deleteHook, listHooks } from "./funnel/hooks.js";
+export type { HookCreateResult } from "./funnel/hooks.js";
+export {
+	HookCreateInProgressError,
+	HookSecretPurgeError,
+	HookSecretStoreError,
+	invalidHookNameMessage,
+} from "./funnel/hook-errors.js";
+export {
+	EmptyHookSecretError,
+	HookHostnameMismatchError,
+	RelayFatalError,
+	UnsupportedTierError,
+	UntrustedControlUrlError,
+	requireRelaySecret,
+} from "./funnel/relay-errors.js";
+export { relaySeams } from "./funnel/relay-seams.js";
+export type { RelaySeamSource } from "./funnel/relay-seams.js";
+export { missingKeysMessage, parsePort } from "./funnel/relay-preflight.js";
+export { runRelay } from "./funnel/relay-run.js";
+export type {
+	RelayCertSeams,
+	RelayEvent,
+	RelayLifecycle,
+	RelayRunDeps,
+	RelayRunResult,
+	RelaySeams,
+} from "./funnel/relay-run-types.js";
 export { ReadGapReason, findingKey, findingToJson, gapKey, gapToJson } from "./org-reader/gaps.js";
 export type { ReadFinding, ReadGap } from "./org-reader/gaps.js";
 export { ReadKey } from "./org-reader/keys.js";

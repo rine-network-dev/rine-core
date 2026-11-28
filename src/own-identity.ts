@@ -4,7 +4,7 @@
 // answer to know which org a branch escrow key must belong to.
 import type { ResolvedAuth } from "./auth-resolve.js";
 import { localAgentIds } from "./custody.js";
-import { seedOwnPins } from "./http.js";
+import { seedOwnPins } from "./crypto/key-pins.js";
 import { loadProfiles } from "./profiles.js";
 
 /**

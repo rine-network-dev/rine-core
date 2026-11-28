@@ -21,10 +21,11 @@ import {
 	signingPublicKeyToJWK,
 	toBase64Url,
 } from "./crypto/keys.js";
+import { DEFAULT_PROFILE } from "./config-location.js";
 import type { CustodyDirs } from "./custody.js";
 import { saveRoot } from "./owner.js";
 import { MAIN_BRANCH, PrincipalKind, principalString } from "./principal.js";
-import { DEFAULT_PROFILE, saveProfiles } from "./profiles.js";
+import { saveProfiles } from "./profiles.js";
 
 /** A fixed org root: every call derives the same org, branch and agent keys. */
 export const FIXTURE_ROOT = new Uint8Array(32).fill(5);

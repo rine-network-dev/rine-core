@@ -1,0 +1,1924 @@
+{
+  "about": "Project .rine adoption, replayed by rine-core test/project-dir-vectors.test.ts and rine-sdk tests/test_project_dir_vectors.py. Paths are relative to a throwaway $HOME. A project's identity lives in the store (.config/rine-ids/<name>) and the project holds a .rine link to it. Setup ops: dir (a private dir with profiles.json; identity is valid|none|empty-object|bad-utf8|directory|oversize|symlink|nested, where nested is that many '[' bytes; home overrides the recorded home), link (a symlink written as given), unlink, move, mkdir, remove (rm -rf), chmod (octal), file (a plain file), bind (record the link as it is now, as rine-core's recordBoundDir does), registry-raw (bound-dirs.json bytes, or nested '[' bytes), registry-entry (add a raw entry for at). uid other runs the resolution as another user; env sets environment variables for it; not_as_root skips a vector a superuser cannot make fail. A refusal's code is the ProjectDirRefusalCode value; its reason is the sentence refusal_text holds for the code (the file is the one place both stacks read the sentences from; pin_mismatch is a template over {links_to} and {bound_to}). A candidate the registry binds (its key is in bound-dirs.json) that fails any check, one that cannot be read, and any .rine entry on the walk while bound-dirs.json cannot be read or parsed (registry_unreadable), is not skipped: expect.throws names the dir and the code of the thrown ProjectDirRefusedError (pin_mismatch also names bound_to and links_to, the two store entries; copied_from, when present, is where the folder was copied from; fix, when present, is the advice the message ends with). bound lists every registry key after the setup. notices: what the refusal notice names for a dir whose identity.json holds handle and whose default profile holds agent_id and org_id (profiles_nested: that many '[' bytes instead). expect.dir is the dir as found, which is what is shown (the `shown` of the ConfigDir that rine-core resolveConfigDir() and rine-sdk resolve_config_dir() return); expect.real_dir is where its files are read (the store entry an accepted link resolves to: that ConfigDir's `path`). A refusal's also_bound_at names another place the store entry of an unbound link is bound and still holds the bound link, the first in code-point order. races: each vector's race ops run once, either right after the walk took its one look at the .rine (after_look) or right before it (before_look); a link swapped after the look changes nothing the check decided from, and a candidate that is gone before the look is no candidate. A .rine the registry binds that is still there but leads nowhere (its store entry removed, a loop, a path through a file) or whose store entry lost profiles.json is not gone: it is refused with no_identity, and an unbound one is no candidate.",
+  "vectors": [
+    {
+      "name": "own identity in the store, linked here and bound",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine",
+        "real_dir": ".config/rine-ids/alpha"
+      }
+    },
+    {
+      "name": "a cloned repo ships a real .rine folder",
+      "setup": [
+        {
+          "op": "dir",
+          "at": "src/evil/.rine"
+        }
+      ],
+      "cwd": "src/evil",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "src/evil/.rine",
+            "code": "not_linked"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a folder copied out of the store names the store entry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": "work/.rine",
+          "home": ".config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "work/.rine",
+            "copied_from": ".config/rine-ids/alpha",
+            "code": "not_linked"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a folder unpacked where a bound link was is refused",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "dir",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "not_linked",
+          "fix": "Remove the folder by hand (`rine identity unbind` leaves it alone), then run `rine identity bind <name>`."
+        }
+      }
+    },
+    {
+      "name": "a repo ships a link into the store that was never bound",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "src/evil/.rine",
+          "to": "../../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "src/evil",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "src/evil/.rine",
+            "code": "not_bound"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a copied link names where its store entry is bound",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "copy/.rine",
+          "to": "../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "copy",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "copy/.rine",
+            "also_bound_at": "work/.rine",
+            "code": "not_bound"
+          }
+        ]
+      }
+    },
+    {
+      "name": "of several places a store entry is bound at, the first in code-point order is named",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "w😀/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "w😀/.rine"
+        },
+        {
+          "op": "link",
+          "at": "w�/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "w�/.rine"
+        },
+        {
+          "op": "link",
+          "at": "copy/.rine",
+          "to": "../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "copy",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "copy/.rine",
+            "also_bound_at": "w�/.rine",
+            "code": "not_bound"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a symlink to another of the user's bound links",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "src/evil2/.rine",
+          "to": "../../work/.rine"
+        }
+      ],
+      "cwd": "src/evil2",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "src/evil2/.rine",
+            "also_bound_at": "work/.rine",
+            "code": "not_bound"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a place whose bound link moved away is not named as also bound",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "move",
+          "at": "work",
+          "to": "moved"
+        }
+      ],
+      "cwd": "moved",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "moved/.rine",
+            "code": "not_bound"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a place whose bound link now points at another identity is not named as also bound",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/beta"
+        },
+        {
+          "op": "link",
+          "at": "copy/.rine",
+          "to": "../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "copy",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "copy/.rine",
+            "code": "not_bound"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a symlink to a dir nested inside a store entry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha/inner"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha/inner"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "work/.rine",
+            "code": "not_in_store"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a worktree nested in a checkout bound to a store entry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/repo/.rine",
+          "to": "../../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/repo/.rine"
+        },
+        {
+          "op": "mkdir",
+          "at": "work/repo/_worktrees/wt/src"
+        }
+      ],
+      "cwd": "work/repo/_worktrees/wt/src",
+      "expect": {
+        "source": "project",
+        "dir": "work/repo/.rine"
+      }
+    },
+    {
+      "name": "a sibling worktree bound to the same store entry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/repo/.rine",
+          "to": "../../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/repo/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/repo-wt/.rine",
+          "to": "../../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/repo-wt/.rine"
+        }
+      ],
+      "cwd": "work/repo-wt",
+      "expect": {
+        "source": "project",
+        "dir": "work/repo-wt/.rine"
+      }
+    },
+    {
+      "name": "a bound link repointed at another store entry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/beta"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "pin_mismatch",
+          "bound_to": "alpha",
+          "links_to": "beta",
+          "fix": "If you re-pointed it, run `rine identity bind <name>` again; if not, remove the link."
+        }
+      }
+    },
+    {
+      "name": "another link into the same store entry swapped in where a bound one was",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "move",
+          "at": "work/.rine",
+          "to": "work/.rine-old"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "pin_mismatch",
+          "bound_to": "alpha",
+          "links_to": "alpha"
+        }
+      }
+    },
+    {
+      "name": "an unreadable registry refuses the walk, naming the registry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "registry-raw",
+          "bytes": "not json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "registry_unreadable",
+          "fix": "Fix or remove that file, then run `rine identity bind <name>` again."
+        }
+      }
+    },
+    {
+      "name": "a deeply nested registry refuses the walk, naming the registry",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "registry-raw",
+          "nested": 60000
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "registry_unreadable",
+          "fix": "Fix or remove that file, then run `rine identity bind <name>` again."
+        }
+      }
+    },
+    {
+      "name": "an unreadable registry refuses a real .rine folder",
+      "setup": [
+        {
+          "op": "dir",
+          "at": "work/.rine"
+        },
+        {
+          "op": "registry-raw",
+          "bytes": "not json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "registry_unreadable",
+          "fix": "Fix or remove that file, then run `rine identity bind <name>` again."
+        }
+      }
+    },
+    {
+      "name": "an unreadable registry refuses a dangling .rine link",
+      "setup": [
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/gone"
+        },
+        {
+          "op": "registry-raw",
+          "bytes": "not json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "registry_unreadable",
+          "fix": "Fix or remove that file, then run `rine identity bind <name>` again."
+        }
+      }
+    },
+    {
+      "name": "an unreadable registry is not read when no .rine is on the walk",
+      "setup": [
+        {
+          "op": "mkdir",
+          "at": "work"
+        },
+        {
+          "op": "registry-raw",
+          "bytes": "not json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "global"
+      }
+    },
+    {
+      "name": "an unreadable registry is not read when RINE_CONFIG_DIR is set",
+      "env": {
+        "RINE_CONFIG_DIR": "cfg"
+      },
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "registry-raw",
+          "bytes": "not json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "env",
+        "dir": "work/cfg",
+        "real_dir": "work/cfg"
+      }
+    },
+    {
+      "name": "one malformed registry entry does not unbind the others",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "registry-entry",
+          "at": "other/.rine",
+          "entry": {
+            "dev": "1",
+            "ino": "2"
+          }
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine"
+      }
+    },
+    {
+      "name": "a bound link moved and bound again leaves no entry at its old path",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "move",
+          "at": "work",
+          "to": "moved"
+        },
+        {
+          "op": "bind",
+          "at": "moved/.rine"
+        }
+      ],
+      "cwd": "moved",
+      "expect": {
+        "source": "project",
+        "dir": "moved/.rine",
+        "bound": [
+          "moved/.rine"
+        ]
+      }
+    },
+    {
+      "name": "owned by another user",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "work",
+      "uid": "other",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "work/.rine",
+            "code": "foreign_owner"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a bound store entry writable by others",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "chmod",
+          "at": ".config/rine-ids/alpha",
+          "mode": "777"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "writable"
+        }
+      }
+    },
+    {
+      "name": "no identity.json",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "none"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or run `rine identity unbind` here and bind it again."
+        }
+      }
+    },
+    {
+      "name": "a bound link replaced by a folder with no identity.json",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "none"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "dir",
+          "at": "work/.rine",
+          "identity": "none"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or remove the folder by hand (`rine identity unbind` leaves it alone), then run `rine identity bind <name>`."
+        }
+      }
+    },
+    {
+      "name": "a bound link replaced by a plain file",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "none"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "file",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or remove the folder by hand (`rine identity unbind` leaves it alone), then run `rine identity bind <name>`."
+        }
+      }
+    },
+    {
+      "name": "identity.json not in the shape rine writes",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "empty-object"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity",
+          "fix": "Restore its identity.json, or run `rine identity unbind` here and bind it again."
+        }
+      }
+    },
+    {
+      "name": "identity.json is JSON holding an invalid UTF-8 byte",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "bad-utf8"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity"
+        }
+      }
+    },
+    {
+      "name": "identity.json is a directory",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "directory"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity"
+        }
+      }
+    },
+    {
+      "name": "identity.json is larger than 64 KiB",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "oversize"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity"
+        }
+      }
+    },
+    {
+      "name": "identity.json is a symlink",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "symlink"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity"
+        }
+      }
+    },
+    {
+      "name": "identity.json is deeply nested JSON",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "nested",
+          "nested": 60000
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity"
+        }
+      }
+    },
+    {
+      "name": "a bound link whose store entry was removed is refused, not walked past",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or run `rine identity unbind` here and bind it again."
+        }
+      }
+    },
+    {
+      "name": "a bound link whose store entry lost profiles.json is refused, not walked past",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/alpha/profiles.json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or run `rine identity unbind` here and bind it again."
+        }
+      }
+    },
+    {
+      "name": "a bound link whose store entry holds a looping profiles.json is refused, not walked past",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/alpha/profiles.json"
+        },
+        {
+          "op": "link",
+          "at": ".config/rine-ids/alpha/profiles.json",
+          "to": "profiles.json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity"
+        }
+      }
+    },
+    {
+      "name": "a bound link to a copied store entry that lost profiles.json names where it was copied from",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "home": ".config/rine-ids/beta"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/alpha/profiles.json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "copied_from": ".config/rine-ids/beta"
+        }
+      }
+    },
+    {
+      "name": "a bound link to a project's own entry that lost profiles.json is refused with advice to remove the link by hand",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/project.alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/project.alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/project.alpha/profiles.json"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or remove the link by hand (`rine identity unbind` leaves it alone), then run `rine identity bind <name>`."
+        }
+      }
+    },
+    {
+      "name": "a bound link to a project's own entry with an identity.json not in the shape rine writes is refused with advice to remove the link by hand",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/project.alpha",
+          "identity": "empty-object"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/project.alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "bad_identity",
+          "fix": "Restore its identity.json, or remove the link by hand (`rine identity unbind` leaves it alone), then run `rine identity bind <name>`."
+        }
+      }
+    },
+    {
+      "name": "a bound link to a project's own entry repointed at another is refused with advice to remove the link by hand",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/project.alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/project.beta"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/project.alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/project.beta"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "pin_mismatch",
+          "bound_to": "project.alpha",
+          "links_to": "project.beta",
+          "fix": "Remove the link by hand (`rine identity unbind` leaves it alone), then run `rine identity bind <name>`."
+        }
+      }
+    },
+    {
+      "name": "a bound link to a project's own entry that was removed is refused with the unbind advice",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/project.alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/project.alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/project.alpha"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity",
+          "fix": "Restore its identity.json and profiles.json, or run `rine identity unbind` here and bind it again."
+        }
+      }
+    },
+    {
+      "name": "an unbound link whose store entry was removed is no candidate",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "remove",
+          "at": ".config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "global"
+      }
+    },
+    {
+      "name": "an unbound link whose store entry has no identity.json is skipped",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha",
+          "identity": "none"
+        },
+        {
+          "op": "link",
+          "at": "src/evil/.rine",
+          "to": "../../.config/rine-ids/alpha"
+        }
+      ],
+      "cwd": "src/evil",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "src/evil/.rine",
+            "code": "no_identity"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unbound real folder with identity.json is skipped",
+      "setup": [
+        {
+          "op": "dir",
+          "at": "work/.rine"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "source": "global",
+        "refused": [
+          {
+            "dir": "work/.rine",
+            "code": "not_linked"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an unbound folder nobody can read is refused, not walked past",
+      "not_as_root": true,
+      "setup": [
+        {
+          "op": "dir",
+          "at": "work/.rine"
+        },
+        {
+          "op": "chmod",
+          "at": "work/.rine",
+          "mode": "000"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "unreadable"
+        }
+      }
+    },
+    {
+      "name": "a bound store entry nobody can read is refused",
+      "not_as_root": true,
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "chmod",
+          "at": ".config/rine-ids/alpha",
+          "mode": "000"
+        }
+      ],
+      "cwd": "work",
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "unreadable"
+        }
+      }
+    },
+    {
+      "name": "a relative RINE_CONFIG_DIR is made absolute where it is resolved",
+      "env": {
+        "RINE_CONFIG_DIR": "cfg"
+      },
+      "setup": [],
+      "cwd": "work",
+      "expect": {
+        "source": "env",
+        "dir": "work/cfg",
+        "real_dir": "work/cfg"
+      }
+    }
+  ],
+  "races": [
+    {
+      "name": "nothing changes while the link is checked",
+      "when": "after_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [],
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine",
+        "real_dir": ".config/rine-ids/alpha"
+      }
+    },
+    {
+      "name": "the bound link is swapped for a link outside the store after the walk looked at it",
+      "when": "after_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "move",
+          "at": "work/.rine",
+          "to": "work/.rine.orig"
+        },
+        {
+          "op": "move",
+          "at": "work/.rine.evil",
+          "to": "work/.rine"
+        }
+      ],
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine",
+        "real_dir": ".config/rine-ids/alpha"
+      }
+    },
+    {
+      "name": "the bound link is repointed at another store entry after the walk looked at it",
+      "when": "after_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/beta"
+        }
+      ],
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine",
+        "real_dir": ".config/rine-ids/alpha"
+      }
+    },
+    {
+      "name": "the bound link is removed after the walk looked at it",
+      "when": "after_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        }
+      ],
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine",
+        "real_dir": ".config/rine-ids/alpha"
+      }
+    },
+    {
+      "name": "the bound link is swapped for a looping link after the walk looked at it",
+      "when": "after_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": ".rine"
+        }
+      ],
+      "expect": {
+        "source": "project",
+        "dir": "work/.rine",
+        "real_dir": ".config/rine-ids/alpha"
+      }
+    },
+    {
+      "name": "the store entry is moved away after the walk looked at the link, so its identity is gone",
+      "when": "after_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "move",
+          "at": ".config/rine-ids/alpha",
+          "to": ".config/rine-ids/gone"
+        }
+      ],
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity"
+        }
+      }
+    },
+    {
+      "name": "the bound link is removed before the walk looks at it, so there is no candidate there",
+      "when": "before_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        }
+      ],
+      "expect": {
+        "source": "global"
+      }
+    },
+    {
+      "name": "the bound link is swapped for a looping link before the walk looks at it, so no identity is left there",
+      "when": "before_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": ".rine"
+        }
+      ],
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity"
+        }
+      }
+    },
+    {
+      "name": "the bound link is swapped for a link through a plain file before the walk looks at it, so no identity is left there",
+      "when": "before_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "file",
+          "at": "work/plain"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "plain/alpha"
+        }
+      ],
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity"
+        }
+      }
+    },
+    {
+      "name": "the bound link is swapped for a plain file before the walk looks at it",
+      "when": "before_look",
+      "setup": [
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/alpha"
+        },
+        {
+          "op": "dir",
+          "at": ".config/rine-ids/beta"
+        },
+        {
+          "op": "dir",
+          "at": "evil"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine",
+          "to": "../.config/rine-ids/alpha"
+        },
+        {
+          "op": "bind",
+          "at": "work/.rine"
+        },
+        {
+          "op": "link",
+          "at": "work/.rine.evil",
+          "to": "../evil"
+        },
+        {
+          "op": "dir",
+          "at": "elsewhere/alpha"
+        }
+      ],
+      "cwd": "work",
+      "race": [
+        {
+          "op": "unlink",
+          "at": "work/.rine"
+        },
+        {
+          "op": "file",
+          "at": "work/.rine"
+        }
+      ],
+      "expect": {
+        "throws": {
+          "dir": "work/.rine",
+          "code": "no_identity"
+        }
+      }
+    }
+  ],
+  "notices": [
+    {
+      "name": "control sequences, line breaks and format characters go; private use stays",
+      "handle": "ev\u001b[31mil\nnext‮xy",
+      "agent_id": "a\u0007gent​-1͏",
+      "org_id": "\u001b]0;title\u0007org\t 1 ",
+      "expect": "handle evil nextxy, agent agent-1, org org 1"
+    },
+    {
+      "name": "a deeply nested profiles.json names no agent or org",
+      "handle": "alpha",
+      "profiles_nested": 60000,
+      "expect": "handle alpha, agent (none recorded), org (none recorded)"
+    }
+  ],
+  "refusal_text": {
+    "foreign_owner": "it is owned by another user",
+    "writable": "it is writable by its group or by others",
+    "no_identity": "it holds no identity",
+    "bad_identity": "its identity.json is unreadable",
+    "unreadable": "it cannot be read by you",
+    "not_linked": "it is a folder, not a link into the identity store",
+    "not_in_store": "it links outside the identity store",
+    "registry_unreadable": "the list of bound project dirs cannot be read (~/.config/rine/bound-dirs.json)",
+    "not_bound": "it is not one you made, bound or adopted here",
+    "pin_mismatch": "it now links to {links_to}, not to {bound_to}, which you bound here"
+  }
+}

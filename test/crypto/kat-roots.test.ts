@@ -160,8 +160,32 @@ describe("kat phrases", () => {
 			);
 		});
 	}
-	it("refuses a root that is not 32 bytes", () => {
-		expect(() => phraseFromEntropy(new Uint8Array(16))).toThrow();
+	it("names each refusal by fault, as Python's PhraseError subclasses do", () => {
+		const faultOf = (text: string): unknown => {
+			try {
+				entropyFromPhrase(text);
+			} catch (error) {
+				return (error as PhraseError).fault;
+			}
+			return undefined;
+		};
+		const refused = (prefix: string) =>
+			kat.phrases.refused.find((vector: { error_prefix: string }) =>
+				vector.error_prefix.startsWith(prefix),
+			);
+		expect(faultOf(refused("wrong word count")?.input ?? "")).toBe("word_count");
+		expect(faultOf(refused("unknown word")?.input ?? "")).toBe("unknown_word");
+		expect(faultOf(refused("bad checksum")?.input ?? "")).toBe("bad_checksum");
+	});
+	it("refuses a root that is not 32 bytes with a PhraseError", () => {
+		let thrown: unknown;
+		try {
+			phraseFromEntropy(new Uint8Array(16));
+		} catch (error) {
+			thrown = error;
+		}
+		expect(thrown).toBeInstanceOf(PhraseError);
+		expect((thrown as PhraseError).fault).toBe("bad_length");
 	});
 	it("cuts a phrase at the whitespace Python's split does, and nowhere else", () => {
 		const accepted = kat.phrases.accepted[0];

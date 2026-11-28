@@ -5,6 +5,7 @@ import * as fs from "node:fs";
 import { dirname, join } from "node:path";
 import { writeAtomic } from "../config.js";
 import { validatePathId } from "../crypto/keys.js";
+import { isErrno } from "../errno.js";
 import { requirementCanonicalAmount } from "./assets.js";
 import { X402Error, X402_ERROR } from "./errors.js";
 import { enforcePolicy } from "./policy.js";
@@ -87,7 +88,7 @@ function readJournal(
 	try {
 		bytes = fs.readFileSync(path);
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+		if (!isErrno(error, "ENOENT")) throw error;
 		return { day, spent: 0n, paidIds: [] };
 	}
 	let journal: unknown;

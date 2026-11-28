@@ -6,7 +6,11 @@ import {
 } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 
-export type PhraseFault = "word_count" | "unknown_word" | "bad_checksum";
+export type PhraseFault =
+	| "bad_length"
+	| "word_count"
+	| "unknown_word"
+	| "bad_checksum";
 
 export class PhraseError extends Error {
 	readonly fault: PhraseFault;
@@ -26,7 +30,7 @@ const WHITESPACE =
 
 export function phraseFromEntropy(root: Uint8Array): string {
 	if (root.length !== ROOT_SIZE) {
-		throw new Error(`root must be ${ROOT_SIZE} bytes`);
+		throw new PhraseError("bad_length", `root must be ${ROOT_SIZE} bytes`);
 	}
 	return entropyToMnemonic(root, wordlist);
 }

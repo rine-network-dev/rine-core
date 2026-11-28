@@ -11,10 +11,10 @@
 
 import { ACTING_AGENT_HEADER } from "../actor.js";
 import type { MessageRead } from "../api-types.js";
-import { sealForAgent } from "../crypto/message.js";
 import type { HttpClient } from "../http.js";
 import { buildReceiptMessage } from "./messages.js";
 import type { MatchedQuote } from "./payee-settle.js";
+import { sealedX402Body } from "./sealed-body.js";
 import type { SettlementResponse } from "./types.js";
 
 /** The snake_case wire shape of a reconciled quote surfaced on a fulfill result. */
@@ -57,22 +57,15 @@ export async function sendReceipt(params: {
 	const built = buildReceiptMessage(params.receiptBody, {
 		emitMarker: params.emitMarker,
 	});
-	const encrypted = await sealForAgent(
+	const body = await sealedX402Body(
 		params.client,
 		params.configDir,
 		{
 			senderAgentId: params.payeeAgentId,
 			recipientAgentId: params.payerAgentId,
 		},
-		built.payload,
+		built,
 	);
-	const body: Record<string, unknown> = {
-		type: built.type,
-		content_type: built.content_type,
-		payload_schema: built.payload_schema,
-		...encrypted,
-	};
-	if (built.metadata) body.metadata = built.metadata;
 	return (await params.client.post(
 		`/messages/${params.messageId}/reply`,
 		body,

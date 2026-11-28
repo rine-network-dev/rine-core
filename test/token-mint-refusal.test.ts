@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RineApiError } from "../src/errors.js";
-import { fetchOAuthToken } from "../src/http.js";
+import { fetchOAuthToken } from "../src/token.js";
 import { TEST_SIGNER } from "./signer-fixture.js";
 
 function stubRefusal(status: number, body: unknown): void {

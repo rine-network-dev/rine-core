@@ -1,0 +1,533 @@
+{
+  "version": 1,
+  "note": "Spend-policy trust vectors, signed by the TypeScript implementation (rine-core signPolicy) and replayed by rine-core and rine-sdk. Recorded once; neither stack regenerates it. `file` is the payments.json body (null: no file); `policy` is the effective policy a payer gets.",
+  "agent_id": "5b1c1f9e-0c4e-4b8f-9a51-2f0d3c7e9a10",
+  "org_id": "e1a97cea-e8c7-8659-94fd-b6f9a0ae4349",
+  "iat": 1763600000,
+  "policy_input": {
+    "perTxCap": "1.00",
+    "dailyCap": "10.00",
+    "allowedAssets": [
+      "USDC",
+      "EURC",
+      "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"
+    ],
+    "allowedNetworks": [
+      "eip155:8453",
+      "eip155:84532"
+    ],
+    "autoPayThreshold": "0.50"
+  },
+  "signed_compact": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg",
+  "published_keys": {
+    "agent_id": "5b1c1f9e-0c4e-4b8f-9a51-2f0d3c7e9a10",
+    "signing_public_key": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "J6i7wZ2WN-ylVSLzQxewlyntonlFyqe1_i3sBhecZJ8"
+    },
+    "encryption_public_key": {
+      "kty": "OKP",
+      "crv": "X25519",
+      "x": "eBmqFRYEZyN9oJ5QMRu-WzYnw20Qi8pbM46ILZiJ9V4"
+    },
+    "mls_signing_public_key": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "pMdnDztfiP7efLbNLiMYD6CBjv6025Lzsaug_qdsbPs"
+    },
+    "pq_encryption_public_key": {
+      "kty": "MLKEM",
+      "alg": "ML-KEM-768",
+      "x": "D3NF5mINs9BnyZVm46uYHgwNQhcuGgatkYEWbvEoN2YkS5YL6Oe6JfGeNBBq8Oc_JmyTmNe5dPOKS4PCG_g7FfrJoOdKLWkHp0I3bTglkVARrlmOsNAWnIYM3ViVvwBBVfN0rfN6_ffKfxfLGxcCdXbMIBOdPdcddXuZTGvGaYOtZFIkKFl4sFLKCZsLt3MB5kYfKJCknfdQoUkHnieTg7ePr6DKKswkLYFOmJOEQPsuQ4lisaisBmstTHyS2JmJzJNjh5dBRgupf5lY2qyiUtBy3MxmNnlncgSm7htQ_0kpkHI8joOTMWnPRbwpkQozpkdhgcuuIQtRHROvOffNobAjcbct7peRs7UE14C_RwgFQYW6kXWWZuPOwLsX51l6qKlqMIU7lZKZ8XTKMialF8QQoSYtDgLGRolFLcC-aZkfFItliseZy1GeAcxvkCR46xVFpZRM9LZfWQA5r3zENFEIEGuwimccUbd6I2O6LsghVEPLXBMqZSe9iMhWDrgx6EApKfWy-MZPGTsd1Bx-iwjGhKsETbNXcKJrLchk5ynId3gReoZ-EGKwjOlNfOWAvrY0lAlN5tte3yetvbNlfDmxtSdjGBBFpbIuBbJ48BAASHUxMQwlrZuMruUAwCCfzCwZVOsPa-CqQsqNmSSq3xtL-Elmw4CQ65pqXWEh5mzCvkB1wpfChOcZJEekx9wAWQhYAuAWoKQqvqGCkVKMYLp9sVHOo1dHaBlW-ElLAEadK0eeAXaUScEG7GAn6fVG9Pg7F2ECZOwgBNfDaGYUy2RachsihZCIF1NfDJaaphrBO4McoXk5SoEYUbFoThR8ncVpAkMjeYtiRqp4OiBLHQMR0saz-aSNFyWlLVOkuqAYkvkzWStzPcsFpgsictFbLOcfemCy1OAIW-KpX7W5oZePCuoyJNCOPCx0wed2ynZPyqSn47QBMhAsXncXundY61GviOidTvZdZKRB7vBnWGxGTCG6LWo1vretgZCLzpBWwZHPgsVpNXcpLvXGcDAqMZvMa0YwfAcaJiMq9nRYiDZNdHKi6kpcr-oW7GHF8MMypgGH2dJaZQkdxEGQ_9e2hkmjOTmJLeODCVBqQKRdbRp-jHkS2yN7J8XEDMUO9iG3rnsBmNnLG5uGX9ccKoQYwPsl0Sk8O2c9DmFWSPpFE_Oa8Go6eBnEqvonm2QpnjNMTIdf0LGO8-Y1mJdrrDBtD3tkn4Ys9isiNbfL1ZHKwoSptIiyw1oeS2tCxyGw4GZDUKa3qVB3XCoEaUVufFZsQtkAFSgRXJsQIlF_UYFyIYuHV-xUJjindWmLANdBPWOPx3pEQTojY3uaDaN6VPDAZDaAm7ZZNXnE05FsXfsIqraC1lTMwVhuTblbS0eUBiFb6fVgqRiAL6Jt9mG8E5JP3zx6dApQMTQSC-geuLfPtMswTmEHA0Eqk9o6XLGWzVh_CPNk0JimpzapISiZGdMsTVYD0PFMwKK9lwmdGzeM_sW18zszCkiFy9XKp-Rr_5eyDrDLrzLMtuDIzHUqNqu2_zr0IGdrfO7_D8FrQNB-5lJLa2iIr_D8kDqfyWGHc1w"
+    },
+    "pq_signing_public_key": {
+      "kty": "MLDSA",
+      "alg": "ML-DSA-65",
+      "x": "f9PusOJe8UBNUi-PXZFzg4t6K--f7i59knooILYX_3hFxcvMN9ih2PG53qz43vVJPBJ0SSfgBPe-zG8i1sFQz342ukETH9fec7G1a9FhaxV8vgONijWxawn6x6o6cm0cs9ARKzpYgy7zs8P2RIlIeflffC5DqXCubBp41WJ3runuXTRQ8zG3-XtmJrvtEgPzLOd8hiA5wcnUMbAQU8mZHUHLDHjOa4Otuvqs_gHBLGKqdM-xzD9CjKCtSwit_HknG0dn046nB2ishAIB9OX-ho6o4j6f3kHlBc9_X2e9S0mfmtjegXPQQ65Zr7oAuvTo6pWV0PKEXEnigbwfOGfOC9FnfOimf6AuWi4o9hK6r3o75a5mQVaSkxkOZmw6ie9seTs_xaYw1cEDz6WAnwGTcuueLTyOE3l8V-KRixZ1k1Yde4PeePEfz20wcF6LLLNSmQRODPYbynScIZfSkN0vps05T9frnZyq03OguXdoXck6X3NnqD2Wh0mXcg26b10u4b_FePU-Ms1MZWTSTRACqN85M2dD-BjoRNiZ_W-erS1EOqf3jhhpREqupWIyTAJWKaTP8QUD0GXGnHp-PvZbu7IcJeuwHaXPC0ZUAUXPUueAbtHzawobKRmD3lgtgGnHPlSASF1OyWnINDdeg-nebUUJ7zw9_haugoz87EtxEDWZbLAmPb0G7rJ2mUIsVgdLNwRIIzWKYtRtUgMnb5ITCM-EOi7fL1E5yBA0KBkRfmH9VtDLi3sqHnY9e2Dy364XSxnw91dMNVS10r_YxBKylTk5_e5wXgDndXXMlYjdCA8xIWmH-tF-G71_2TyCNCE7qV5GBv9aWFTR8OtGzOmtPvqKe-HKp8OmSKzBZRzsPETmw8cmzhg69JfjyoBqCeoSTCr10pAyQCLJ6e6rAKNTHEUQrkggk5QXQyYUeaGmCH0M60IuSHWMLalF3mdlVzIiDfM9zOZYoZc3VEaMcbQNwyP0QpFFqQpNBFYoVzS5vqPQfxsf0k7bRJA-NB7LCeRngccXLVgRfcd0o5G-kNtHzj9z7xzr5DXeW9VAzFXJPE8ErlOsPLLyDhq-8yOZLEBHUWIMiKb0Csni1WZqJNRqfA0bUZlfrxGGA0lv-UDjlkIKvI0AiDI7nylWrj74EGbGPl7fRh_RZbJJV5wGB7NPIyTxeFX4FZHO-aF6I3hsQR9XScuGvOBoZrYqHME5VN3pBYPuxGJf_zRdJMtmoeoftRG09ooOlPZ5THiUn76-BRwHbk0JuhdW8aBH8pYyjipDCrCKaP8degj3v5BF2QpOkGmP58wNLAo-b8mAcMaZ4iw4zwLQBMCO6iLE5BAjDDsOsQxl9pqjn995nTSoViYdro--jpKW3Z5ah9CZqdvzqxxbNUasBb4u_iq616P4IdbAi5qXWmbYSJWVd-MWwMYi9v1H4385k5Vogcggl2OGe7GywyEwjf9xLez6S6RHM8NFopjmbS3WJT88rTHA1li5fNHnsNYMvo0qDlUOTDIE93leXwcvuCm2OMgwibON3gpawXp67b4V6cGPfmWaQ0SOube-EuCuuMueScILNZru7RH8KjFWSK4gYV0zXxyZAPdjgK1Ud0PsxhmyB7uQmGVsZ4FBJb1n_sBOOasKKOPl0zX5RTQsTaFtWZPIRXBiBwv2S96R6XvZcSafKn1GVI2yTCzizrQvtg2JtcTiZVUJUBxchRtCRmRRw66boE-THiVqvvwRbQZUuby-feqT9V4uULJc63LWP9kCY5Ta1VfccQLku1S-tBUiyfjJJMF8g-u3TaITWVDI-6a_s2NYNa4o1tUDyyZvpRYBDg5_aoMOeoRQgDHJKCPRY5QP4bJEvVMzzolPtS7HSujIACn8Fylr56mOOMuE-VrweJv-mbs6XTTe1gOKaGRLG48ZyG8V_zGdlrf-J948wOVUoC741R9rWeEabiV1fb8CCusr-9CBpOrcTUqfehMplaKpwZ_I8F8Z7dbyiu_camKhRAqXuIGXuN-kigWr3_jkDMHsuJIofjk-cCFf7xhwLSgfQ6Vpd_WQgneRs4qAwKqXniV9vVppEyfy5Hixk_bBWU8Bf_s5TY3xh6XmI8APq2Rzk9Rt5kvbv1KUeVCR06CXL_sCfkcXESF0QIUP1REsSYMe-hCUeX-xcbtr6vfHYP532hvqt6vc4faaSLDE8KCs8AyFsS-zh79EF_e5N417Hks7eN7Yie9dntBZeoIr00jEKgcpxhHIxeHHKYFL6AS8d5s8DJmHcMIUJumQ741MwFxcSKK1Rre2SXCPu6bAe7thux4ArOO8G7_iTIUbvcPZcCmPaRHE2UR2Z8x-ffxX4hYgbrg5mYTuEUwyilYqYVn0ZbJW1ITXY9_9qGUq2uXIqpSgpQVxrIFh_-Cpyfepp-uACVl9r6qOwcJW-dZj2h3SCjO3VPcKHEr5yv2LxVdqBy-Vhpavx2osj7utnQsCoeWMFBMEXcOc6BC9R0eA-5I_mcc1AKwAp2NU0I_3bMgob_aFmnGeVgZBFvnW5fxjP2ewyfw6QTs7hWvWvA7LQa18KZ2HrXsVWxRDPRb1bo7RFM1a3PnBF6YGxJFhU3HVdvd8mBh81hI"
+    },
+    "org_id": "e1a97cea-e8c7-8659-94fd-b6f9a0ae4349",
+    "org_signing_public_key": "nqmjqGmQ5eID6J-DWIOACkaTs3HXXAD-NsB5BFavUAY",
+    "org_pq_signing_public_key": "nXwHdbLzj4bQck8V8kZxuE9l-0hBQ9wCEwKuX60ZNMWt7lGqH6hymw6JIZ_zlFlWgEPSl5yxKSSXq74sVseMnJzXAuu3c-zOBDa8Qj5glqfQAvvgdoyC029z8kXLrzSUjpaoG80dgowBGQpbVLqyP0D4QsObvfAnMXRQOOM_zWlEdW-hi7Eb4NelP2bveAb9QTc9yLlcOpYsvg_9w8QvVuK4JeVnzp1BqbA1gQZ8sbArYOc8gQG7JgkkCs8pEjD1lu2bgod2-g4f7vN_5Ra2b8TgXnwVwKop7ZvtISsXKThzcS5g0F1bnxp9MLbA27Ela7hVuvXwfliTN3-w3dHBWLZNu_pJXYRRUXF_ErEOB93lNqwnvadL7T2k5gG4GOmfZGzplC47BcVNbuXmWQ7aQNiwSWVOeJbrR21FU0QmiNLpY1mNHjRfsgT3kMR7hQg9oy2-9x_5rdcjM-4Hp7pqwHkHMeNB9m50aD0Fv4n4Il_kRGPcDs6NUHyGVE6H6zmxQzcPEyNEKfDc7mi5HXH6BCpzogAZ10XhghghniZEXaZ4xJKos19kMX6eh72Xcr_S5uHcmg6P9mkUxJFmDgdLPgkStCIlJvppMR5zcGnzlzdMZqNBfDGgHIpFUsSkyjiuJgrpv55yGQKMABqiwrIn6ZE1hx9gscF2OpT8XXUsXOKfSiN5cs-YEH71Gyv8bEVMjRvSp1WD_gTyJ7YxLNTJTtfwyp9B5MiyQikpZ1l9TcGxiBimLBfJuWcKYim6Bo7M-o3M9TFNmQo-QpW48mrrBTpwXDuf3K-YCO5v6wGU4Sxk2retvQf_TqePfriyI2AmKScNrO5MImAChAFca6EMvmuaAcHWKvXKa3balA5rUlzTWRupaLD3uVz3KaptEk8GmlHNQbBsPm4zpIg5-iYDvTzJfG2fHbNsM0ga01prFEorHAKfJ0-wg_73MynjZ69MURihyjEd2hECPvxJ1-HktSNo8NdU9EeMbE4ANKr9_H6yJMIs9zvmQFx1S23ajNN4M_urhmy9gpNwezOgCr9BWx1QSinQmaE-kSNmp9pwE4OmVOFuG1qmztG7U5pwhed0k7OfkmQpMvWOU2hB4DB05fg6v6e2R2jRn0kX6izmfO7lKKkwpg7sdOjwn6BCRCeqOIm7uBuNADJfFhUAqIOUd1Az0HZnuskgzZtnMybkFW7bsUv4tTSxnO7ulBznXkxFxH-5Cu-TuaZiJ6y_QYEfmc2q3YU_WGfhyBmZj2GYdfvqE2_P4qfpSOq7uT-t85ngPyvowk02iCsP3jd80XO2LAiv8G1mwLv2NtynVBZxDjqpos726FsYjxSl5A9q-j1lFMLSvEkdTclWd1ADPndG_M9VTXGLG_YeIz29lJud4OXrs3toCikXZ6DTYDmHsrR24VNqRTrt-OtYkr-FHCWZzGgGz17D9bWuAY5YA-HqX_Iqsg5bydMxUTpwfgfm6Qdwxl9uTAq-GveWB9LSmlD1HHHC8ShlJbgc0zksMe_6SQseGBkoZcbWN9TMJQ0VM38I7gJx1TT0hcvgs0caOeYLwBJCOUf-_IsIAfXuXmuw8zA2v9WvbmFir6YcpGwDFEda7sL6CEOX7UtawGgambgQHnAaofu70aojtx4CQwf5YEjOj81l3cLf63dt5Cbop-8fX45BmEUtBRE0gT1F7G5_6tWBBW3sqiAj2obGErYmj4on9yQA0dtxhvh4v4w09HLLQEGDc04gDBKL2TkArw295-i8ZerIl7L8F-Me1WHCCaJaWofMMrx9N3qdMLZKVB0XdJ8Y8bV5nECCUSWU8HCdJhG3vxOOVYbdRkzFcwySCOJ5fLhDTurYmBF89KlookkMeLg_1RrGIAzDabKUYImOh7b7WHEIyyTTeTO3Q25i-4wuXAotibA2c7NGxTyutL41kHm5OHjZA0Uf0bGq7dHJofhuTpp_relRXACVkJxRRDZTVmXxzPMXvBH3cbOnkNK6u7ZXfZ03rJdUBfs2_OnOeBuJ6afoZ2QnilKfaP8kR8vvNoIusEDipJRy9UyfxoEDum-20R-fGaeBp0b1ao2McWkyzPOuHb5fE4K55IuryZucO9aWosYbQX3zfW4kwo-JH1UL-P_0QO0Oz0l3haNqlntKxOo8r_LTzH5jr8i2PFkaueVgN7-eiKZUdvmFN_57EIIUVhge3mSI44Khv9QL95qQ9Fkcbl9X1b2_gze4QYClk1rpwiFjaVupH1yFpBzGH-1LChQGiFgf6NhUASQ7pY5Q4m6vWYO43IqdxJQ6phIjrmZE9wZ1AANYY1so0jsbrEi5X5WEYF-THNR7Fayxx_1Q6n6dfujc4obH5B7ZsdlJAcgumXHxPfmgQldGvSIRJOqhEyqqFDTtaM2ZiavZCmUBApsxIv_L_P39reDPklnexOmPBdii7xwEqnheZxMaAJnkJXxAGm2GGyGVp1e1RLqlS47GdE82zsQdYRQe4j4wnJVpuZTmlltSHh_RWsBmyolXy8w-KEKG5rY20YsltTIrYHvzZnmi--nDX8i6DIhtiDfi4byGHqGn38B1kOU_2XKwPiT4iAU40zIWearekGdD2oaf3u-E3jPqmkzApfE",
+    "branch": "main",
+    "branch_certificate": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1icmFuY2gtY2VydCtqd3MifQ.eyJicmFuY2giOiJtYWluIiwiZHNhIjoiS1MwdVdwMzczcDFpM1pkV3V4RlBBUUV0bnBtN0kzRGhZbUY5Vmh2WjJvcyIsImVzY2siOiJUQVg1TEFZMElFRFFDSTQwOG5jOUJrUU8yYTVjNGxwRTdfbHF3bTl3NWU0IiwiZXNjeCI6ImdyRmVDM3RtbFVEVnNCNHZsMnlJbWRUN21BQ0k4VHA2Qm55UEZYYmkyeDgiLCJpYXQiOjE3MDAwMDAwMDAsIm9yZyI6ImUxYTk3Y2VhLWU4YzctODY1OS05NGZkLWI2ZjlhMGFlNDM0OSIsInJkciI6IjE0Nm9pLU1pRmx2d2tNZXRxT3ljbHlJRTBlWk9PVEw0Ni1KYzBONThXRHMiLCJzaWciOiJLdEo5N1VyU0hhWFBMZ1U3TmtESUdVZ21scGtOd3Q4N1Q3ZEN1RlpMUUJNIiwidiI6MX0.KmsUSa53kzw_c0fghlKPnX2OBnKtrxr_b3Pq_eQc9X8pf_65SY1bLWtkKOS2HzFUQ2hAbxTxj2Ddr5CTcXzCBw",
+    "key_gen": 0,
+    "agent_certificate": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1hZ2VudC1jZXJ0K2p3cyJ9.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImJyYW5jaCI6Im1haW4iLCJkc2EiOiJEdFRBbFNVR3ZCQmN5Ml9oaVhSZzhQaWhJRGNDNndXQ1JWNEo1YXdGdlh3IiwiZW5jIjoiZUJtcUZSWUVaeU45b0o1UU1SdS1XelludzIwUWk4cGJNNDZJTFppSjlWNCIsImdlbiI6MCwiaWF0IjoxNzAwMDAwMDAwLCJrZW0iOiJmRkdlMVhUYlotcE56Snp0bVVjTXp0TDhwWjU3WkNkNkpsamZqUmFDQVBNIiwibWxzIjoicE1kbkR6dGZpUDdlZkxiTkxpTVlENkNCanY2MDI1THpzYXVnX3Fkc2JQcyIsIm9yZyI6ImUxYTk3Y2VhLWU4YzctODY1OS05NGZkLWI2ZjlhMGFlNDM0OSIsInNpZyI6Iko2aTd3WjJXTi15bFZTTHpReGV3bHludG9ubEZ5cWUxX2kzc0JoZWNaSjgiLCJ2IjoxfQ.bDClXTUi4yQG_Ax8AJnfy8t9LNMyyG9WZcO997NAXZawivnj9oLnLQRPtQpSQzyIkuTTXeCqCBWHuGO86DGPBw"
+  },
+  "cases": [
+    {
+      "name": "signed / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg"
+      },
+      "mode": "any",
+      "trust": "signed",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50",
+        "autoPay": true,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "signed / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg"
+      },
+      "mode": "signed",
+      "trust": "signed",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50",
+        "autoPay": true,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "signed flags / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjowLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MX0.VS_4wuyOYeguonJhi1685X2GwVAGwIvNz5mdGckpmL-AlxBfQU24YcOLDAb1jH0zkea-DJOGmM-59Ry5ZN53CQ"
+      },
+      "mode": "any",
+      "trust": "signed",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50",
+        "autoPay": false,
+        "allowRepay": true
+      }
+    },
+    {
+      "name": "signed flags / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjowLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MX0.VS_4wuyOYeguonJhi1685X2GwVAGwIvNz5mdGckpmL-AlxBfQU24YcOLDAb1jH0zkea-DJOGmM-59Ry5ZN53CQ"
+      },
+      "mode": "signed",
+      "trust": "signed",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50",
+        "autoPay": false,
+        "allowRepay": true
+      }
+    },
+    {
+      "name": "flipped cap / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjkuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "9.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "flipped cap / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjkuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "9.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "another agent's policy / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjdkMmUzYTRiLTVjNmQtNGU3Zi04YTliLTBjMWQyZTNmNGE1YiIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0.8Potz2Z3aSPuY44n3I2GBXiSaI757XxybFvcQC6QQlnjZ54v0vsgA7-0B7fEG8Os8nW26n1DalifUGTPViK2Ag"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "another agent's policy / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjdkMmUzYTRiLTVjNmQtNGU3Zi04YTliLTBjMWQyZTNmNGE1YiIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0.8Potz2Z3aSPuY44n3I2GBXiSaI757XxybFvcQC6QQlnjZ54v0vsgA7-0B7fEG8Os8nW26n1DalifUGTPViK2Ag"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "signed by another org / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0.0fgRrpk2JQgPD2kPuav33IPVaKkds-_FXHpkBCPILd_Ne_hMoK24cPEMUXs40t1iPTc_Zk9pdH8CuoM0mKbmAg"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "signed by another org / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0.0fgRrpk2JQgPD2kPuav33IPVaKkds-_FXHpkBCPILd_Ne_hMoK24cPEMUXs40t1iPTc_Zk9pdH8CuoM0mKbmAg"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "wrong typ / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1hZ2VudC1jZXJ0K2p3cyJ9.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0.mnpLWvpBQnRkWWugM-xD9YmZC45sJ1XXjHFRABsZZGlUNqqusC2BTgH_ZgMwpzN4Dnp2LwME8KQOYTkD3osyBA"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "wrong typ / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1hZ2VudC1jZXJ0K2p3cyJ9.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0.mnpLWvpBQnRkWWugM-xD9YmZC45sJ1XXjHFRABsZZGlUNqqusC2BTgH_ZgMwpzN4Dnp2LwME8KQOYTkD3osyBA"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "alg none / any",
+      "file": {
+        "signed": "eyJhbGciOiJub25lIiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0."
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "alg none / signed",
+      "file": {
+        "signed": "eyJhbGciOiJub25lIiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0."
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+          "EURC",
+          "USDC"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "extra claim / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MCwidiI6MX0.VpFkPr5K0zgwjU3MY9WPbLC2GAd1doxZdb7q594_XiyOwjIZBlHaGZGwtKCbAI7v-I5B2XwCZr_HWFgsPtXWDQ"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": null
+    },
+    {
+      "name": "extra claim / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MCwidiI6MX0.VpFkPr5K0zgwjU3MY9WPbLC2GAd1doxZdb7q594_XiyOwjIZBlHaGZGwtKCbAI7v-I5B2XwCZr_HWFgsPtXWDQ"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": null
+    },
+    {
+      "name": "unparsable envelope / any",
+      "file": {
+        "signed": "not-a-jws"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": null
+    },
+    {
+      "name": "unparsable envelope / signed",
+      "file": {
+        "signed": "not-a-jws"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": null
+    },
+    {
+      "name": "envelope with a second key / any",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg",
+        "perTxCap": "1.00"
+      },
+      "mode": "any",
+      "trust": "invalid",
+      "policy": null
+    },
+    {
+      "name": "envelope with a second key / signed",
+      "file": {
+        "signed": "eyJhbGciOiJFZDI1NTE5IiwidHlwIjoicmluZS1zcGVuZC1wb2xpY3krandzIn0.eyJhZ2VudCI6IjViMWMxZjllLTBjNGUtNGI4Zi05YTUxLTJmMGQzYzdlOWExMCIsImFzc2V0cyI6IjB4NjBhM2UzNWNjMzAyYmZhNDRjYjI4OGJjNWE0ZjMxNmZkYjFhZGI0MixFVVJDLFVTREMiLCJhdXRvX2JlbG93IjoiMC41MCIsImF1dG9fcGF5IjoxLCJkYWlseSI6IjEwLjAwIiwiaWF0IjoxNzYzNjAwMDAwLCJuZXR3b3JrcyI6ImVpcDE1NTo4NDUzLGVpcDE1NTo4NDUzMiIsInBlcl90eCI6IjEuMDAiLCJyZXBheSI6MH0._lJabCR2DkEQDuo4nkjiIdJ0fYNfWUIAke9neTbYPqI5G-gl_xHuGbTHTJGJv9qzx1nsHzb951W-glptv2hIDg",
+        "perTxCap": "1.00"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": null
+    },
+    {
+      "name": "legacy unsigned / any",
+      "file": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "USDC",
+          "EURC",
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50"
+      },
+      "mode": "any",
+      "trust": "unsigned",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "USDC",
+          "EURC",
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50"
+      }
+    },
+    {
+      "name": "legacy unsigned / signed",
+      "file": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "USDC",
+          "EURC",
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0.50"
+      },
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": {
+        "perTxCap": "1.00",
+        "dailyCap": "10.00",
+        "allowedAssets": [
+          "USDC",
+          "EURC",
+          "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"
+        ],
+        "allowedNetworks": [
+          "eip155:8453",
+          "eip155:84532"
+        ],
+        "autoPayThreshold": "0",
+        "autoPay": false,
+        "allowRepay": false
+      }
+    },
+    {
+      "name": "no file / any",
+      "file": null,
+      "mode": "any",
+      "trust": "unsigned",
+      "policy": null
+    },
+    {
+      "name": "no file / signed",
+      "file": null,
+      "mode": "signed",
+      "trust": "invalid",
+      "policy": null
+    }
+  ]
+}

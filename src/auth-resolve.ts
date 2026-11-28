@@ -1,11 +1,12 @@
 // Which principal a set of dirs signs as.
 import { type AssertionSigner, agentSigner } from "./assertion.js";
 import { signerFor } from "./auth-signer.js";
+import { DEFAULT_PROFILE } from "./config-location.js";
 import type { OrgKeys } from "./crypto/derive.js";
 import { loadAgentKeys } from "./crypto/keys.js";
 import { type CustodyDirs, loadOrgFromOwner } from "./custody.js";
 import { type Principal, PrincipalKind, parsePrincipal } from "./principal.js";
-import { DEFAULT_PROFILE, getProfile } from "./profiles.js";
+import { getProfile } from "./profiles.js";
 import type { ProfileEntry } from "./types.js";
 
 /**
@@ -57,7 +58,7 @@ export interface ResolvedAuth {
  * signed as the org whose root the host holds. The Python twin is
  * `_choose_profile`.
  */
-function chooseProfile(
+export function chooseProfile(
 	dirs: CustodyDirs,
 	profile: string | undefined,
 	hasOwner: boolean,
@@ -100,24 +101,67 @@ function checkOrgClaim(
 	}
 }
 
-function resolveAgentOnly(
-	dirs: AgentOnlyDirs,
+/**
+ * The agent `profile` (default: `default`) names in `configDir`, signing with
+ * the leaf keys that dir holds, or undefined when that profile is absent or is
+ * not an `agent:` principal. Reads nothing outside `configDir`, so a `root.key`
+ * on the host is never loaded. The Python twin is `resolve_agent_auth`.
+ */
+export function resolveAgentAuth(
+	configDir: string,
 	profile: string | undefined,
 ): ResolvedAuth | undefined {
-	if (dirs.ownerDir !== undefined) throw new AgentOnlyOwnerDirError();
-	const entry = getProfile(dirs.configDir, profile ?? DEFAULT_PROFILE);
+	const entry = getProfile(configDir, profile ?? DEFAULT_PROFILE);
 	if (entry === undefined) return undefined;
 	const principal = parsePrincipal(entry.principal);
 	if (principal.kind !== PrincipalKind.Agent) return undefined;
 	return {
 		signer: agentSigner(
 			principal.agentId,
-			loadAgentKeys(dirs.configDir, principal.agentId),
+			loadAgentKeys(configDir, principal.agentId),
 		),
 		orgId: entry.org_id,
-		cacheDir: dirs.configDir,
+		cacheDir: configDir,
 		agentId: principal.agentId,
 	};
+}
+
+const isAgentProfile = (configDir: string, name: string): boolean => {
+	const entry = getProfile(configDir, name);
+	return (
+		entry !== undefined &&
+		parsePrincipal(entry.principal).kind === PrincipalKind.Agent
+	);
+};
+
+/**
+ * The profile the agent tier signs as: `profile` when it names an agent, else
+ * `default` when that does, else none. The tier token function signs from it and
+ * `describeTiers` reports it, so what is shown is what signs.
+ */
+export function agentTierProfile(
+	configDir: string,
+	profile: string | undefined,
+): string | undefined {
+	if (profile !== undefined && isAgentProfile(configDir, profile)) return profile;
+	return isAgentProfile(configDir, DEFAULT_PROFILE) ? DEFAULT_PROFILE : undefined;
+}
+
+/** The agent-tier signer for {@link agentTierProfile}, or undefined when the dir has no agent profile. */
+export function resolveTierAgentAuth(
+	configDir: string,
+	profile: string | undefined,
+): ResolvedAuth | undefined {
+	const name = agentTierProfile(configDir, profile);
+	return name === undefined ? undefined : resolveAgentAuth(configDir, name);
+}
+
+function resolveAgentOnly(
+	dirs: AgentOnlyDirs,
+	profile: string | undefined,
+): ResolvedAuth | undefined {
+	if (dirs.ownerDir !== undefined) throw new AgentOnlyOwnerDirError();
+	return resolveAgentAuth(dirs.configDir, profile);
 }
 
 /**

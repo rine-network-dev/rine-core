@@ -75,7 +75,7 @@ function clientHolding(groups: GroupRead[], agents: AgentRead[] = []) {
 			return { items: groups.filter((g) => g.handle === asked) };
 		},
 	);
-	return { client: { get } as never, get };
+	return { client: { get, localAgent: () => undefined } as never, get };
 }
 
 type Fetches = ReturnType<typeof clientHolding>["get"];

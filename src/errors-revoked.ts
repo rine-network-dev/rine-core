@@ -44,3 +44,26 @@ export function revokedScope(
 	if (status !== 401 || body === undefined) return undefined;
 	return scopeOfRevokedCode(body.error === "invalid_client" ? body.reason : body.error);
 }
+
+/** The text the server's bearer routes use for each revoked scope. */
+const REVOKED_TEXT: Record<RevokedScope, string> = {
+	[RevokedScope.Agent]: "Agent is revoked",
+	[RevokedScope.Branch]: "Agent's branch is revoked",
+};
+
+/**
+ * What to show for a failed response. The token mint refuses a revoked principal with the
+ * generic "The principal is revoked" and names the scope beside it, so that refusal reads
+ * as the bearer routes read: "Agent's branch is revoked". Any other detail is shown as is.
+ */
+export function revokedDetail(err: {
+	status: number;
+	detail: string;
+	body?: RineErrorBody;
+}): string {
+	const scope =
+		err.body?.error === "invalid_client"
+			? revokedScope(err.status, err.body)
+			: undefined;
+	return scope === undefined ? err.detail : REVOKED_TEXT[scope];
+}

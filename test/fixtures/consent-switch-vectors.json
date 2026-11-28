@@ -1,0 +1,21 @@
+{
+  "note": "The on/off switches (RINE_AGENT_ONLY, RINE_ENFORCE_OVERSIGHT) as every stack parses them: exactly these values, anything else is an error so a typo never leaves a lock off. Replayed by rine-core/test/consent-env.test.ts and rine-sdk/tests/test_consent_env.py.",
+  "switches": [
+    { "variable": "RINE_AGENT_ONLY", "py": false },
+    { "variable": "RINE_ENFORCE_OVERSIGHT", "py": true }
+  ],
+  "cases": [
+    { "value": null, "result": "off" },
+    { "value": "", "result": "off" },
+    { "value": "0", "result": "off" },
+    { "value": "false", "result": "off" },
+    { "value": "1", "result": "on" },
+    { "value": "true", "result": "on" },
+    { "value": "yes", "result": "error" },
+    { "value": "on", "result": "error" },
+    { "value": "TRUE", "result": "error" },
+    { "value": " 1 ", "result": "error" },
+    { "value": "2", "result": "error" },
+    { "value": "signed", "result": "error" }
+  ]
+}

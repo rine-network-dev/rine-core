@@ -25,7 +25,7 @@ import { fetchGroupMembers } from "./group-members.js";
 import { SenderKeyUndeliveredError } from "./errors-refusals.js";
 import { unseatedGroupSendRefusal } from "./group-words.js";
 import type { HttpClient } from "./http.js";
-import { fetchAgents } from "./resolve-agent.js";
+import { fetchAgents } from "./acting-roster.js";
 import { resolveGroupByHandle } from "./resolve-group.js";
 
 export interface DistributeResult {

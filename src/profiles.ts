@@ -1,10 +1,10 @@
 import * as fs from "node:fs";
 import { join } from "node:path";
-import { PROFILES_FILE, writeAtomic } from "./config.js";
+import { writeAtomic } from "./config.js";
+import { DEFAULT_PROFILE, PROFILES_FILE } from "./config-location.js";
+import { isErrno } from "./errno.js";
 import { type FileLockTiming, withFileLockSync } from "./file-lock.js";
 import type { ProfileEntry, Profiles } from "./types.js";
-
-export const DEFAULT_PROFILE = "default";
 
 /** The profiles file holds something other than a JSON object, so replacing it would lose it. */
 export class CorruptProfilesError extends Error {
@@ -23,7 +23,7 @@ export function readProfiles(dir: string): Profiles {
 	try {
 		text = fs.readFileSync(path, "utf-8");
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+		if (isErrno(error, "ENOENT")) return {};
 		throw error;
 	}
 	let parsed: unknown;

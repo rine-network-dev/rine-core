@@ -1,0 +1,13 @@
+{
+  "_comment": "Shared by rine-core/test/route-tier.test.ts and rine-sdk/tests/test_tier_signing.py: the scope one request is signed for. pathAgent is the {id} of an /agents/{id}/... path, except for a key lookup.",
+  "vectors": [
+    {"name": "an agent route with no actor", "method": "GET", "path": "/groups", "headers": {}, "tier": "agent", "actor": null, "pathAgent": null},
+    {"name": "the actor header in any case", "method": "GET", "path": "/groups", "headers": {"x-rine-agent": "bot@acme.rine.network"}, "tier": "agent", "actor": "bot@acme.rine.network", "pathAgent": null},
+    {"name": "a path naming an agent", "method": "GET", "path": "/agents/11111111-1111-4111-8111-111111111111/mls/welcomes", "headers": {}, "tier": "agent", "actor": null, "pathAgent": "11111111-1111-4111-8111-111111111111"},
+    {"name": "a key lookup acts as nobody", "method": "GET", "path": "/agents/11111111-1111-4111-8111-111111111111/keys", "headers": {}, "tier": "agent", "actor": null, "pathAgent": null},
+    {"name": "a key rotation names its agent", "method": "POST", "path": "/agents/11111111-1111-4111-8111-111111111111/keys", "headers": {}, "tier": "agent", "actor": null, "pathAgent": "11111111-1111-4111-8111-111111111111"},
+    {"name": "a query does not change the path agent", "method": "GET", "path": "/agents/11111111-1111-4111-8111-111111111111/messages?limit=5", "headers": {}, "tier": "agent", "actor": null, "pathAgent": "11111111-1111-4111-8111-111111111111"},
+    {"name": "the agent list names no agent", "method": "GET", "path": "/agents", "headers": {}, "tier": "agent", "actor": null, "pathAgent": null},
+    {"name": "an admin route", "method": "PATCH", "path": "/agents/11111111-1111-4111-8111-111111111111", "headers": {}, "tier": "admin", "actor": null, "pathAgent": "11111111-1111-4111-8111-111111111111"}
+  ]
+}

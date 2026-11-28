@@ -64,3 +64,13 @@ export function pinsFor(client: object): KeyPins {
 export function sharePins(client: object, pins: KeyPins): void {
 	pinsByClient.set(client, pins);
 }
+
+/** Pin `client`'s own org and agent ids into its key-chain pins. */
+export function seedOwnPins(
+	client: object,
+	own: { orgId: string; agentIds: Iterable<string> },
+): void {
+	const pins = pinsFor(client);
+	pins.ownOrgId = own.orgId;
+	for (const id of own.agentIds) pins.ownAgentIds.add(id);
+}

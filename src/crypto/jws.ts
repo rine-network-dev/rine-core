@@ -14,6 +14,7 @@ export const JwsTyp = {
 	AgentCert: "rine-agent-cert+jws",
 	Assertion: "rine-assertion+jwt",
 	RegisterPop: "rine-register-pop+jws",
+	SpendPolicy: "rine-spend-policy+jws",
 } as const;
 export type JwsTyp = (typeof JwsTyp)[keyof typeof JwsTyp];
 
@@ -105,16 +106,28 @@ export function signJws(typ: JwsTyp, payload: JcsObject, seed: Uint8Array): stri
 	return signJwsRaw(canonicalize(header(typ)), canonicalize(payload), seed);
 }
 
+function splitCompact(compact: string): [string, string, string] {
+	const parts = compact.split(".");
+	if (parts.length !== 3) {
+		throw new JwsError("jws: expected 3 parts");
+	}
+	return parts as [string, string, string];
+}
+
+function canonicalPayload(payloadPart: string): JcsObject {
+	const payloadText = decoder.decode(decodePart(payloadPart));
+	if (!isCanonicalText(payloadText)) {
+		throw new JwsError("jws: payload is not canonical");
+	}
+	return JSON.parse(payloadText) as JcsObject;
+}
+
 export function verifyJws(
 	compact: string,
 	publicKey: Uint8Array,
 	typ: JwsTyp,
 ): JcsObject {
-	const parts = compact.split(".");
-	if (parts.length !== 3) {
-		throw new JwsError("jws: expected 3 parts");
-	}
-	const [headerPart, payloadPart, signaturePart] = parts as [string, string, string];
+	const [headerPart, payloadPart, signaturePart] = splitCompact(compact);
 	const headerText = decoder.decode(decodePart(headerPart));
 	if (headerText !== canonicalize(header(typ))) {
 		throw new JwsError("jws: header is not the exact expected bytes");
@@ -123,9 +136,14 @@ export function verifyJws(
 	if (!verifyEd25519Strict(publicKey, input, decodePart(signaturePart))) {
 		throw new JwsError("jws: bad signature");
 	}
-	const payloadText = decoder.decode(decodePart(payloadPart));
-	if (!isCanonicalText(payloadText)) {
-		throw new JwsError("jws: payload is not canonical");
-	}
-	return JSON.parse(payloadText) as JcsObject;
+	return canonicalPayload(payloadPart);
+}
+
+/**
+ * The claims of a compact JWS, read without checking its header or signature. Only for a
+ * caller that decides trust on its own path (a stored spend policy is read before, and
+ * apart from, its verification); never a substitute for {@link verifyJws}.
+ */
+export function unverifiedJwsClaims(compact: string): JcsObject {
+	return canonicalPayload(splitCompact(compact)[1]);
 }

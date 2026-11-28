@@ -1,12 +1,17 @@
 // createHook owns the funnel hook allocation for every surface: the secret is
 // generated and saved before the (non-idempotent) POST, and a failed POST puts
-// the hook's secret file back the way it was.
+// the hook's secret file back the way it was. listHooks and deleteHook are the
+// rest of the control plane; delete purges the local secret only after a 2xx.
 
 import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createHook } from "../../src/funnel/hook-create.js";
+import {
+	createHook,
+	deleteHook,
+	listHooks,
+} from "../../src/funnel/hooks.js";
 import {
 	hookSecretPath,
 	loadHookSecret,
@@ -74,9 +79,9 @@ describe("createHook", () => {
 		const post = vi.fn(async () => {
 			throw refusal;
 		});
-		await expect(
-			createHook({ post }, cfg, AGENT_ID, "github"),
-		).rejects.toBe(refusal);
+		await expect(createHook({ post }, cfg, AGENT_ID, "github")).rejects.toBe(
+			refusal,
+		);
 		expect(loadHookSecret(cfg, AGENT_ID, "github")).toBe(prior);
 	});
 
@@ -84,9 +89,9 @@ describe("createHook", () => {
 		const post = vi.fn(async () => {
 			throw new Error("network down");
 		});
-		await expect(
-			createHook({ post }, cfg, AGENT_ID, "github"),
-		).rejects.toThrow("network down");
+		await expect(createHook({ post }, cfg, AGENT_ID, "github")).rejects.toThrow(
+			"network down",
+		);
 		expect(fs.existsSync(hookSecretPath(cfg, AGENT_ID, "github"))).toBe(false);
 	});
 
@@ -98,11 +103,61 @@ describe("createHook", () => {
 			throw refusal;
 		});
 		try {
-			await expect(
-				createHook({ post }, cfg, AGENT_ID, "github"),
-			).rejects.toBe(refusal);
+			await expect(createHook({ post }, cfg, AGENT_ID, "github")).rejects.toBe(
+				refusal,
+			);
 		} finally {
 			fs.chmodSync(secretDir, 0o700);
 		}
+	});
+});
+
+describe("listHooks", () => {
+	it("GETs the agent's hook collection with no query and returns the server's body", async () => {
+		const body = { items: [CREATED], total: 1 };
+		const get = vi.fn(async () => body);
+		await expect(listHooks({ get }, AGENT_ID)).resolves.toBe(body);
+		expect(get).toHaveBeenCalledWith(`/agents/${AGENT_ID}/funnel/hooks`, {});
+	});
+
+	it("passes the query through when one is given", async () => {
+		const get = vi.fn(async () => ({ items: [], total: 0 }));
+		await listHooks({ get }, AGENT_ID, { include_inactive: true });
+		expect(get).toHaveBeenCalledWith(`/agents/${AGENT_ID}/funnel/hooks`, {
+			include_inactive: true,
+		});
+	});
+});
+
+describe("deleteHook", () => {
+	let cfg: string;
+	beforeEach(() => {
+		cfg = fs.mkdtempSync(join(tmpdir(), "rine-hook-delete-"));
+		saveHookSecret(cfg, AGENT_ID, "github", "b".repeat(64));
+	});
+	afterEach(() => {
+		fs.rmSync(cfg, { recursive: true, force: true });
+	});
+
+	it("DELETEs the hook and then purges its local secret", async () => {
+		let storedDuringDelete: string | undefined;
+		const del = vi.fn(async () => {
+			storedDuringDelete = loadHookSecret(cfg, AGENT_ID, "github");
+		});
+		await deleteHook({ delete: del }, cfg, AGENT_ID, "github");
+		expect(del).toHaveBeenCalledWith(`/agents/${AGENT_ID}/funnel/hooks/github`);
+		expect(storedDuringDelete).toBe("b".repeat(64));
+		expect(fs.existsSync(hookSecretPath(cfg, AGENT_ID, "github"))).toBe(false);
+	});
+
+	it("keeps the local secret when the server refuses the delete", async () => {
+		const refusal = new Error("404 Funnel hook not found");
+		const del = vi.fn(async () => {
+			throw refusal;
+		});
+		await expect(
+			deleteHook({ delete: del }, cfg, AGENT_ID, "github"),
+		).rejects.toBe(refusal);
+		expect(loadHookSecret(cfg, AGENT_ID, "github")).toBe("b".repeat(64));
 	});
 });

@@ -29,8 +29,9 @@ export function agentWildcardFqdn(agentLabel: string): string {
  * EXTRACT the agent label from a zero-trust hostname — the DNS label
  * immediately before `.hook.rine.network` (the second-to-last label of
  * `{hook}.{agentLabel}.hook.rine.network`). It is an OPAQUE string read off the
- * server-authoritative hostname: the relay never sees the agent UUID and never
- * re-encodes it (the backend `funnel_naming.agent_label` is the SOLE encoder).
+ * server-authoritative hostname: the cert path never re-encodes the agent UUID
+ * (the backend `funnel_naming.agent_label` is the SOLE encoder; `agentLabelFor`
+ * mirrors it only to check that a zero-trust hostname belongs to this agent).
  * Keying the cert cache by this label collapses all of an agent's
  * hook-relays onto ONE shared wildcard.
  *
@@ -65,7 +66,7 @@ export interface KeypairAndCsr {
  * Generate a fresh EC P-256 keypair (node:crypto) and a CSR for the per-agent
  * wildcard `*.{agentLabel}.hook.rine.network` whose CN and SINGLE SAN are that
  * wildcard (SAN cardinality == 1, independent of hook_name). The
- * argument is the AGENT label (the relay never sees the UUID); one cert covers
+ * argument is the AGENT label (read off the hostname, not derived here); one cert covers
  * every hook of the agent. A fresh, unique key is minted on every call — no key
  * reuse across issuances/renewals.
  */

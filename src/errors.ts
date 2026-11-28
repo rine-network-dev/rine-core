@@ -1,4 +1,4 @@
-import { RevokedScope, revokedScope } from "./errors-revoked.js";
+import { RevokedScope, revokedDetail, revokedScope } from "./errors-revoked.js";
 import type { ApiError } from "./types.js";
 
 export * from "./errors-clock-skew.js";
@@ -215,7 +215,7 @@ export function needsRemovalCommit(err: unknown): boolean {
 }
 
 export function formatError(err: unknown): string {
-	if (err instanceof RineApiError) return err.detail;
+	if (err instanceof RineApiError) return revokedDetail(err);
 	if (err instanceof Error) {
 		const cause = (err as { cause?: unknown }).cause;
 		if (cause instanceof AggregateError && cause.errors.length > 0) {

@@ -102,8 +102,11 @@ export async function ensureCert(args: {
 	configDir: string;
 	options: AcmeOptions;
 	deps: IssueCertDeps;
+	/** An issuance that fails once this has aborted is a stop, not an ACME failure: no backoff is recorded. */
+	signal?: AbortSignal;
 }): Promise<EnsureCertResult> {
-	const { handle, agentId, delegationId, configDir, options, deps } = args;
+	const { handle, agentId, delegationId, configDir, options, deps, signal } =
+		args;
 	const directoryUrl = acmeDirectoryUrl(options);
 
 	const cached = loadCachedCert(configDir, handle, options);
@@ -148,6 +151,7 @@ export async function ensureCert(args: {
 		return { ready: true, fromCache: false, ...issued };
 	} catch (err) {
 		if (err instanceof SiblingIssuanceInProgress) throw err; // not an ACME failure
+		if (signal?.aborted) throw err; // a stop is not an attempt
 		saveAttemptLedger(configDir, handle, options, {
 			consecutive_failures: priorFailures + 1,
 			last_attempt_ts: deps.now(),
@@ -190,7 +194,7 @@ export class SiblingIssuanceInProgress extends Error {
  * agent, so revoking it on one hook's BIND-revoked would kill all the agent's
  * sibling hooks. The kill switch is server-side DNS+route teardown, not relay
  * revocation. This stays a retained library primitive for an explicit, whole-agent
- * teardown — exercised by cert.test.ts, never called from `runRelayLoop`.
+ * teardown — exercised by cert.test.ts, never called from `runRelay`.
  */
 export async function revokeAndWipeCache(args: {
 	handle: string;

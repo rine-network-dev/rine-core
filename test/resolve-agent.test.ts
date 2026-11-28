@@ -10,9 +10,8 @@ vi.mock("../src/resolve-handle.js", async (importOriginal) => {
 	};
 });
 
-const { resolveToUuid, fetchAgents, resolveAgent, resolveActor } = await import(
-	"../src/resolve-agent.js"
-);
+const { resolveToUuid, resolveAgent, resolveActor } = await import("../src/resolve-agent.js");
+const { fetchAgents } = await import("../src/acting-roster.js");
 const { ACTING_AGENT_ENV, ACTOR_SURFACES } = await import("../src/actor.js");
 
 const UUID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
@@ -331,7 +330,10 @@ describe("resolveActor", () => {
 	];
 
 	function stubClient(items = agents) {
-		return { get: vi.fn().mockResolvedValue({ items, total: items.length }) };
+		return {
+			get: vi.fn().mockResolvedValue({ items, total: items.length }),
+			localAgent: () => undefined,
+		};
 	}
 
 	beforeEach(() => {

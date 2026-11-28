@@ -12,13 +12,12 @@ import * as fs from "node:fs";
 import { dirname } from "node:path";
 import { Client, crypto as acmeCrypto } from "acme-client";
 import { writeAtomic } from "../config.js";
-import { RineApiError } from "../errors.js";
 import type { HttpClient } from "../http.js";
-import { retryAfterMsFromError } from "../retry.js";
-import { sleep } from "../timing.js";
+import { raceAbort } from "../timing.js";
 import { type AcmeOptions, accountKeyPath } from "./cert-cache.js";
 import { acmeDirectoryUrl, agentWildcardFqdn } from "./csr.js";
-import type { DnsChallengeResult, IssueCertDeps } from "./issue.js";
+import { makeDnsPost } from "./dns-post.js";
+import type { IssueCertDeps } from "./issue.js";
 import { waitForTxtPropagation } from "./propagation.js";
 
 // Re-exported so the relay-facing barrel keeps a single import surface.
@@ -42,42 +41,17 @@ export function tagLeRateLimit<E extends Error>(err: E): E {
 }
 
 /**
- * POST to the backend dns-challenge endpoint, honoring a 429 + Retry-After
- * (the server-side rate-limit backstop). The body carries ONLY
- * {action, value?} — never the FQDN, never key material.
- */
-export function makeDnsPost(
-	http: HttpClient,
-	agentId: string,
-	agentHeaders: Record<string, string> = {},
-): IssueCertDeps["dnsPost"] {
-	const path = `/agents/${agentId}/funnel/dns-challenge`;
-	return async (action, value) => {
-		const body = action === "set" ? { action, value } : { action };
-		try {
-			return (await http.post(path, body, agentHeaders)) as DnsChallengeResult;
-		} catch (err) {
-			if (err instanceof RineApiError && err.status === 429) {
-				const retryAfter = retryAfterMsFromError(err);
-				if (retryAfter > 0) await sleep(retryAfter);
-				return (await http.post(
-					path,
-					body,
-					agentHeaders,
-				)) as DnsChallengeResult;
-			}
-			throw err;
-		}
-	};
-}
-
-/**
  * Build the production ACME deps. The acme-client `Client` is the order driver;
  * a per-issuance closure holds the order/challenge between newOrder→validate→
  * download so the orchestrator's step boundaries map onto the RFC 8555 flow.
+ *
+ * `signal` ends each step as soon as it aborts. acme-client itself cannot be
+ * cancelled, so the request in flight finishes on its own and its result is
+ * dropped.
  */
 export function makeAcmeClientDeps(
 	client: Client,
+	signal?: AbortSignal,
 ): Pick<IssueCertDeps, "acme"> {
 	type Pending = {
 		order: Awaited<ReturnType<Client["createOrder"]>>;
@@ -85,6 +59,7 @@ export function makeAcmeClientDeps(
 		challenge: { type: string };
 	};
 	let pending: Pending | undefined;
+	const abortable = <T>(work: Promise<T>) => raceAbort(work, signal);
 
 	return {
 		acme: {
@@ -94,15 +69,19 @@ export function makeAcmeClientDeps(
 				// the only solver and wildcards require it — no new solver code.
 				const fqdn = agentWildcardFqdn(handle);
 				try {
-					const order = await client.createOrder({
-						identifiers: [{ type: "dns", value: fqdn }],
-					});
-					const authz = (await client.getAuthorizations(order))[0];
+					const order = await abortable(
+						client.createOrder({
+							identifiers: [{ type: "dns", value: fqdn }],
+						}),
+					);
+					const authz = (await abortable(client.getAuthorizations(order)))[0];
 					if (!authz) throw new Error("no authorization on order");
 					const dns = authz.challenges.find((c) => c.type === "dns-01");
 					const offered = authz.challenges.map((c) => c.type);
 					if (dns) {
-						const keyAuth = await client.getChallengeKeyAuthorization(dns);
+						const keyAuth = await abortable(
+							client.getChallengeKeyAuthorization(dns),
+						);
 						pending = { order, authz, challenge: dns };
 						return {
 							dnsChallengeToken: keyAuth,
@@ -116,13 +95,15 @@ export function makeAcmeClientDeps(
 			},
 			async validate() {
 				if (!pending) throw new Error("validate called before newOrder");
-				await client.completeChallenge(pending.challenge as never);
-				await client.waitForValidStatus(pending.authz);
+				await abortable(client.completeChallenge(pending.challenge as never));
+				await abortable(client.waitForValidStatus(pending.authz));
 			},
 			async finalizeAndDownload({ csrPem }) {
 				if (!pending) throw new Error("finalize called before newOrder");
-				const order = await client.finalizeOrder(pending.order, csrPem);
-				const certPem = await client.getCertificate(order);
+				const order = await abortable(
+					client.finalizeOrder(pending.order, csrPem),
+				);
+				const certPem = await abortable(client.getCertificate(order));
 				return { certPem };
 			},
 			async revoke({ certPem }) {
@@ -170,12 +151,15 @@ export async function buildIssueCertDeps(args: {
 	http: HttpClient;
 	agentId: string;
 	agentHeaders?: Record<string, string>;
+	/** Aborting ends the ACME steps, the DNS-challenge retry wait and the propagation poll. */
+	signal?: AbortSignal;
 }): Promise<IssueCertDeps> {
-	const client = await buildAcmeClient(args.configDir, args.options);
+	const { signal } = args;
+	const client = await raceAbort(buildAcmeClient(args.configDir, args.options), signal);
 	return {
-		...makeAcmeClientDeps(client),
-		dnsPost: makeDnsPost(args.http, args.agentId, args.agentHeaders),
-		waitForPropagation: waitForTxtPropagation,
+		...makeAcmeClientDeps(client, signal),
+		dnsPost: makeDnsPost(args.http, args.agentId, args.agentHeaders, signal),
+		waitForPropagation: (wait) => waitForTxtPropagation(wait, { signal }),
 		now: () => Date.now(),
 	};
 }

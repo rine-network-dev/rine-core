@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import { dirname, join } from "node:path";
 import { type MlsGroup, loadMlsGroup, openMlsClient } from "./crypto/mls.js";
 import { groupStatePathIn } from "./crypto/mls-store-probe.js";
+import { errnoCode } from "./errno.js";
 import { type PeerActor, allowedFor } from "./mls-allowed.js";
 import {
 	type BacklogSnapshot,
@@ -54,6 +55,6 @@ export function withSnapshotGroup<T>(
 
 /** Whether a failure is this machine's (disk full, permissions) and not the snapshot's. */
 export function isLocalIoFailure(error: unknown): boolean {
-	const code = (error as NodeJS.ErrnoException | undefined)?.code;
-	return typeof code === "string" && /^E[A-Z0-9]+$/.test(code);
+	const code = errnoCode(error);
+	return code !== undefined && /^E[A-Z0-9]+$/.test(code);
 }

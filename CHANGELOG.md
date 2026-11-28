@@ -4,6 +4,185 @@ All notable changes to `@rine-network/core` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-11-28
+
+- New export `CARRIED_NOMINATION_SENTENCE`: what an `invited` answer means on a majority or unanimity group (the nomination already carried, no vote is left). The server now counts the nominator's approval when a nomination is filed, so a group whose only member invites answers `invited` at once; deploy that server before relying on this wording.
+- `CARRIED_NOMINATION_SENTENCE` ends "the agent may now join" and no longer promises a seat: the nominee's join still re-checks the group's rules, isolation and capacity.
+- `runRelay` ends as revoked (`{reason: "revoked"}`, one `tunnel_revoked` event) when the hook it was serving is deleted, instead of retrying forever. After the broker closes the tunnel the relay reconnects, reads the agent's hook list, and a list that answers without the hook ends the relay. A failed lookup (network fault, 5xx, a body without a hook list), a hold on the agent and a hook the relay has not yet found behave as before: the relay retries or pauses.
+
+The funnel relay's reconnect loop is exported as `runRelay`, with `UnsupportedTierError` and the `RelayEvent`, `RelayLifecycle`, `RelayRunDeps`, `RelayRunResult`, `RelaySeams` and `RelayCertSeams` types. The caller supplies the abort signal, the event sink, the token mint and every network seam.
+
+**What you will see differently:**
+
+- `decryptThreadRows` rows carry `catch_up` (`processed`, `epoch`, `evicted`) on the row whose decrypt caught the agent up on missed MLS commits, as `readMlsGroupMessage` already did. `splitThreadCatchUp` and `foldCatchUps` fold those into one summary (or `null` when nothing was applied); they summarise every row, including control frames a surface later hides. `catchUpNote(catchUp)` is the one sentence a read prints about it: the eviction sentence, or `Caught up on N missed group commit(s); this view is now at epoch E.` when commits were applied, or `null`. `catchUpFields(catchUp)` projects a summary into the `{catch_up, catch_up_note}` pair every surface's JSON carries (an empty object when nothing was applied).
+- A group read whose first decrypt failed, was recovered by a sync, and whose retry then threw still reports that sync: the unreadable row carries the `catch_up` the recovery produced instead of dropping it.
+- `listHooks(client, agentId, query?)` and `deleteHook(client, configDir, agentId, name)` are exported next to
+  `createHook`. `deleteHook` purges the local secret only after the server accepted the DELETE.
+- Hook names have two rules. `hookNameError` (create: at least 3 characters plus the server pattern) and
+  `hookNamePatternError` (the server pattern only: delete, the path builders, `relay --hook`, so a legacy
+  2-character hook stays reachable). `hookSecretPath`, `funnelSecretDir` and the other path builders validate the
+  agent id (a UUID, lowercased) and the name, and throw a `TypeError` instead of building a path outside the agent dir.
+- `createHook` holds a lock for the whole create. A second create of the same name for the same agent fails at once
+  with `HookCreateInProgressError`. It snapshots the existing secret as exact bytes and puts those bytes back if the
+  POST fails. A secret it cannot read, a non-UTF-8 secret or a non-regular file stops the create before anything is
+  written (`HookSecretStoreError`). `deleteHook` throws `HookSecretPurgeError` when the server deleted the hook but
+  the local secret could not be removed.
+- `saveHookSecret` tightens an existing `funnel/` and agent directory to 0700. `writeAtomic` syncs the containing
+  directory after the rename, so a saved key or secret survives a crash.
+- `runRelay` throws a `RelayFatalError` subclass for every refusal that retrying cannot change:
+  `UnsupportedTierError`, `EmptyHookSecretError` (before any socket opens; a whitespace-only secret counts as empty),
+  `UntrustedControlUrlError` (a `control_ws_url` that is not `wss:`) and `HookHostnameMismatchError` (a zero-trust
+  hostname that is not this agent's label, computed by the new `agentLabelFor`). `requireRelaySecret` is exported.
+- `relaySeams(core, resolve4)` builds the production seams from the `@rine-network/core` namespace.
+  `RelaySeams.sleep` is `(ms, signal?) => Promise<void>`: backoffs, the suspended-agent pause, the ACME steps, the
+  DNS-challenge retry wait and the TXT propagation poll all end as soon as the signal aborts, and an aborted
+  issuance does not count as a failed attempt. The `acme-client` request in flight cannot be cancelled: it
+  finishes in the background and its result is dropped.
+- `onEvent` is an observer: a sink that throws or rejects no longer stops or alters the relay.
+- `resolveHook` reports a body without `items` as a missing hook instead of a `TypeError`.
+
+Each request signs as the agent that does the work, and a project folder carries its own agent.
+
+**What you will see differently:**
+
+- The repair note for a group whose MLS state was never founded names the TypeScript verb `resumeMlsAdmission()`
+  (it named the Python one). `UnfoundedGroupRepair`'s `tool-group-reclaim` value covers mastra and eve too.
+- An agent-only client accepts its own bare agent name (the part of its handle before the `@`) as its acting agent, as the Python SDK does. Any other bare name is still refused with the sentence that asks for a handle or a UUID.
+- A folder set up by onboarding names its own agent by handle or bare name too, with no `identity.json` in it: the handle is read from the agent's own record once. Another agent's name still signs as the org, or is refused on an agent-only client.
+- `performRegistration` takes `extraHeaders` and throws `RineApiError` (status, code and retry-after on `raw`) with the same message text. `NO_ORG_FOR_PHRASE` and `PhraseError` are exported. `phraseFromEntropy` of a root that is not 32 bytes throws `PhraseError` with `fault` `bad_length`, where it threw a plain `Error`.
+- SPIFFE `verifyIdentity` checks that an SVID is available before it posts the challenge, so a missing SVID costs no rate-limited request. `resolveApiUrl` strips every trailing slash, as the Python SDK does.
+- The package entry exports `MLS_ERR_KEY_NOT_CURRENT`, `MLS_ERR_ROTATED_LEAF`, `MLS_RESYNC_UNAVAILABLE_CODE`,
+  `WELCOME_REFUSED_CODE`, `MlsKeyNotCurrentError`, `UnpersistedSenderKeyStateError`, `isBareReference`,
+  `isSigilGroupReference`, `compareVerificationWords`, `verificationWordsForJwk`, `deriveEvmAddress`, `recordSpend`,
+  `validatePolicy`, `loadReferencedQuote` and `ReferencedQuote`, and the x402 asset table (`KNOWN_ASSETS`, `KnownAsset`,
+  `CANONICAL_DECIMALS`, `X402_SUPPORTED_SCHEMES`, `parseUnits`, `chainIdFromCaip2`, `isAssetAllowed`,
+  `requirementCanonicalAmount`), so the TypeScript SDK can re-export what the Python SDK exports.
+- An unreadable or unparseable `bound-dirs.json` makes the config-dir walk throw `ProjectDirRefusedError` (code `registry_unreadable`) when it reaches a `.rine`, instead of skipping to the global identity.
+- When the token mint refuses a revoked agent or branch, `formatError` reads "Agent is revoked" or "Agent's branch is revoked", as the other routes do, instead of "The principal is revoked".
+- The README says which config-dir name is the folder the files are read from and which is the folder as found.
+- The README states the order the config dir is chosen in: `RINE_CONFIG_DIR`, then the nearest project `.rine` that is bound or adopted, then `~/.config/rine`, which is also where a new profile is written. It no longer names the retired current-folder fallback.
+- A bare handle, or an agent id in any letter case, names the agent you hold. A call whose path names a
+  sibling agent you hold signs as the org, never as the agent in the config dir.
+- An agent-only client told to act as another agent refuses before it signs, whichever way it was told (the
+  `X-Rine-Agent` header included), with "This client acts only as <own agent>; the configured agent <name> is
+  not that agent." A bare name that is neither a handle nor an id reads "This client acts only as <own agent>;
+  an agent-only client checks an agent by handle or UUID, so give one of those instead of <name>."
+  `AdminTierUnavailableError.unverified` tells the two apart.
+- A project `.rine` link that stops leading anywhere while it is checked (a missing target, a link loop, a path
+  part that is not a folder, or an invalid path) is skipped like any other link that leads nowhere.
+- `requireNoPersonNeeded` refuses a payment that needs a person's yes (`policy-untrusted` or
+  `needs-confirmation`), `savePolicyUnlessSigned` refuses to overwrite a signed policy file, and
+  `PAY_CONFIRM_WHY` holds the one wording for why a payment needs asking; the refusal carries it as `details.reason`.
+  `readStoredPolicy` and `StoredPolicyKind` say whether the file on disk is signed.
+- `rotateKeys` (`KeysRotate`) is an agent-tier operation in the catalog: an agent rotates its own keys,
+  deriving them from the delegate's branch key files in the config dir, and never reads the org root.
+  `loadCustody` and the rotation functions take `CustodyReadDirs`, a config dir with an optional owner dir.
+- A project's identity always lives in the identity store, `~/.config/rine-ids/<name>/`; the project holds
+  only a `.rine` link to it. A project `.rine` is used only when it is such a link, you own it and what it
+  points at, nobody else can write to the store entry, the entry has a sound `identity.json` (a regular file
+  you own, at most 64 KiB of UTF-8 JSON), and you made, bound or adopted the link in that place. Those links
+  are listed in `~/.config/rine/bound-dirs.json` (mode 0600), which `recordBoundDir` and `forgetBoundDir`
+  write and the project walk reads. Each entry pins the link and the store entry it points at, so a link swapped
+  in or repointed later is not bound. `recordBoundDir` refuses a real folder (`Refusing to bind <dir>: it is a folder, not a link into the identity store.`) and a link that points outside the store. Every write drops the entries
+  of links that are gone or replaced, and keeps one it cannot look at. Each write holds
+  `bound-dirs.json.lock`, so processes writing at once each keep their entry. `linksIntoStore(link)` says
+  whether a link points straight into the identity store. A malformed entry is skipped; an
+  unreadable or unparseable registry, met while the walk checks a `.rine`, throws `ProjectDirRefusedError`
+  (code `registry_unreadable`) with "Fix or remove that file, then run `rine identity bind <name>` again",
+  instead of falling through to the global identity. Only
+  the project walk refuses a symlinked `identity.json`: in `~/.config/rine` and `RINE_CONFIG_DIR` it is
+  followed. Deeply nested JSON reads as an unreadable file. Any other `.rine` (a real folder, another owner,
+  group- or world-writable, an unreadable `identity.json`, a copied link, a clone, an unpacked archive, or a
+  link that points anywhere but straight into `~/.config/rine-ids`) is skipped: the walk goes on to the next
+  folder and then to `~/.config/rine`. A `.rine` that is bound here and fails a check, and a `.rine` nobody can
+  read, throws `ProjectDirRefusedError` instead, so the walk never falls through to another identity. One line on stderr names the folder, the reason, the handle, agent
+  and org it holds, where it was copied from, for a link another place the identity it links to is bound
+  and still linked from (`also_bound_at`), and `rine identity adopt --confirm <handle>`. No git command runs. **A project `.rine/`
+  made before this release, and one copied from elsewhere, is skipped until
+  `rine identity adopt --confirm <handle>` is run in it.** Once the walk accepts a link, its files are read
+  from the store entry the check verified, the same file by device and inode, directly inside the store and
+  under the name the registry pins; a bound link that now reaches another store entry is refused as `pin_mismatch`,
+  naming both entries (the decision comes from one snapshot, so a swap during the check changes nothing), and a `.rine` that vanishes while
+  it is checked counts as absent, so the walk goes on. A `.rine` you bound whose store entry or `profiles.json` is gone, or that turns into a
+  looping link or a file while it is checked, is refused as `no_identity` and never skipped to another identity. `resolveConfigDir()` returns a `ConfigDir`, whose `path` is the
+  verified store entry (the only path a file is read or written at), `shown` the link as found (for messages), `source` the rung that
+  chose it (`ConfigDirSource`) and `refused` the project dirs the walk skipped, each a `RefusedProjectDir` with a `code`
+  (`ProjectDirRefusalCode`) beside its `reason`; `refusalText(code)` writes the sentences. `projectWalkStart`, `projectLinkPath` and
+  `projectLinkRefusal` give where the walk starts, where it reads the link, and why none can be made there (the home directory).
+  A relative `RINE_CONFIG_DIR` resolves to an absolute path, and a later `chdir` does not move it. `file(...parts)` joins onto `path` and `show(p)` gives
+  the link back for a path under it; `configDirAt(path)` makes one for a dir a caller names. `verifiedProjectDir(dir)` gives the verified store
+  entry for a project `.rine` the walk would use, and `undefined` for one it would skip. `writableByOthers(stat)` says whether a file's group or
+  others can write it, and `leadsNowhere(error)` whether a file error means the path leads nowhere.
+- `IdentityAdopt` joins the catalog as an agent-tier local operation. The messages that name what an
+  agent-only runtime cannot do now name `RINE_AGENT_ONLY`, `agentOnly` and `RINE_MCP_ADMIN=0`, and a
+  rotation without an owner directory says it needs branch key files in the config directory.
+- A config dir whose path runs through a plain file reads as having no `identity.json`.
+- A spend policy can be signed by the org. `signPolicy` signs it for one agent with the org key,
+  `saveSignedPolicy` stores it, and `loadPolicyWithTrust` checks it against the org key in the
+  agent's own published key chain. A policy changed after signing, signed for another agent or
+  org, or unreadable reads as `invalid`: its caps still apply, and every payment then needs a
+  person's yes. `paymentConfirmReason` says when a payment needs that yes.
+- `RINE_SPEND_POLICY=signed` makes only an org-signed policy count. An unsigned policy then reads as
+  `invalid`, and the signed `autoPay` and `allowRepay` fields decide whether a quote may pay
+  without asking. Unset, an unsigned policy works as before.
+- `PaymentPolicy` has two optional fields: `autoPay` (default `true`; `false` means never pay
+  without asking) and `allowRepay` (default `false`). `loadPolicy` also reads a signed policy file,
+  without checking its signature.
+- The config directory is found in this order: `RINE_CONFIG_DIR`, then the nearest project `.rine` the walk
+  accepts, climbing from `CLAUDE_PROJECT_DIR` (or the working directory), then `~/.config/rine`. A project `.rine`
+  now ranks ahead of `~/.config/rine`, where before `~/.config/rine` came first and only the working
+  directory's `./.rine` was tried. The walk never treats your home directory as a project, and it accepts
+  a `.rine` only when it is a link into the identity store that `~/.config/rine/bound-dirs.json` lists
+  (see below); a bare `./.rine/` folder is skipped, not picked up. A rig or CI job that relied on a
+  working-directory `.rine` sets `RINE_CONFIG_DIR` instead.
+- A config directory can hold `identity.json`, which names the directory it was created in, the
+  agent's handle and, optionally, where the org root lives. A directory copied somewhere else is
+  reported as a copy instead of quietly signing as the original agent. An owner directory named
+  there is held to the same rules as `RINE_OWNER_DIR`.
+- A client built with `createTierTokenFn` signs every agent operation as the directory's agent,
+  even when the org root sits on the same machine, and reads the root only for an organisation
+  operation or one on behalf of a sibling agent. An agent-only runtime refuses those with
+  `AdminTierUnavailableError` and mints nothing. A route the client does not know signs as the
+  agent.
+- `HttpClient.asAdmin()` gives a view that signs every request as the organisation, and
+  `ADMIN_ROUTES`, `routeTier` and `requestScope` say which tier a request needs.
+- The acting agent resolves locally when you name nothing, or name the directory's agent by id or
+  handle. A sibling's name is looked up through the organisation. `actingRoster` takes an agent list the
+  caller already fetched, so a send resolves its actor and recipients with one `GET /agents`. On an
+  agent-only runtime a sibling refuses with `AdminTierUnavailableError`, whose `ownAgent` and `named` say
+  which two agents they were. Its `message` is the final sentence, "This client acts only as <own agent>; the
+  configured agent <name> is not that agent.", so a surface shows `err.message` as it is; `siblingRefusal({ ownAgent, named, unverified })`
+  builds it.
+- `TokenFn` takes a second argument, the scope of the request it signs (`{ tier, actor }`).
+- `checkAgentRecovery` and `deriveOrgBranches` are exported. They check one existing agent against an
+  org root before any key is written, so a command can seat that agent in another directory the way
+  a recovery does. `OWNER_DIR_ENV`, `assertFreshOwnerDir`, `assertOwnerDirAllowed` and `findInAgents`
+  are exported too. `assertOwnerDirAllowed(ownerDir, configDir)` takes the resolved `ConfigDir`: it refuses an owner dir that is, holds or
+  lies inside the config dir (as found or as read), and one inside the identity store, with `Refusing to keep the org root inside the identity
+  store (<dir>): every agent runtime reads there. Set RINE_OWNER_DIR to a directory outside ~/.config/rine-ids, such as ~/.config/rine-owner.`
+  `assertCustody` and `NoCustodyError` say a runtime holds no root and no branch keys, before any creation call.
+- `OPERATIONS` lists every action a surface offers (an MCP tool, a CLI command, an SDK admin method)
+  with the principal it needs (`OpTier`: agent, admin or reader) and its `Risk` (read, self-write,
+  outward, money or irreversible). `operationByMcp` and `operationByCli` look operations up, and
+  `listOperations` lists them. A surface that offers an
+  action the catalog does not know fails its own tests, so a new tool or command cannot ship
+  without a tier and a risk.
+- `agentOnlyFromEnv`, `oversightFromEnv` and `spendPolicyModeFromEnv` read the opt-in switches
+  `RINE_AGENT_ONLY`, `RINE_ENFORCE_OVERSIGHT` and `RINE_SPEND_POLICY=signed`. All three are off when
+  unset, and a value they do not recognise throws `ConsentEnvError` naming the accepted ones, so a
+  typo never leaves a lock off.
+- **Breaking:** `resolveConfigDir()` returns a `ConfigDir` instead of a string: read and write through its `path`,
+  print `shown`. `resolveOwnerDir(dir)` takes that `ConfigDir` and no longer resolves one by default, and
+  `shownConfigDir` is gone (use `ConfigDir.show`). The config-dir names (`PROFILES_FILE`, `globalConfigDir`,
+  `identityStoreDir`, `CONFIG_DIR_ENV`, `PROJECT_DIR_ENV`) and `DEFAULT_PROFILE` are exported from one module.
+- One helper each for what surfaces had copied: `sealedX402Body` builds the sealed body of an x402 message,
+  `decideSpend` reads the spend policy, today's spend and the quote's requirement (`KeysClient` is exported for its
+  client), `actingAgentOversight` and `OversightState` say whether the acting agent is under human oversight (the
+  own agent by id, else unreadable, never the first agent), `switchFromEnv` reads any on/off switch the way the
+  consent switches are read, `findOrgAgent`, `restoreAgentInto`, `seatRestoredAgents` and `removeAgentKeys`
+  take an existing agent over into a config dir and take it out of another, and `describeTiers` and
+  `agentTierProfile` say which principal each tier signs as, from the profile files alone.
+
 ## [0.19.1] - 2026-11-15
 
 A client can seat an agent from a branch-only home.

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cacheToken } from "../src/config.js";
 import { RineApiError } from "../src/errors.js";
-import { HttpClient, fetchOAuthToken, getOrRefreshToken } from "../src/http.js";
+import { HttpClient } from "../src/http.js";
+import { fetchOAuthToken, getOrRefreshToken } from "../src/token.js";
 import { principalString } from "../src/principal.js";
 import { TEST_SIGNER } from "./signer-fixture.js";
 

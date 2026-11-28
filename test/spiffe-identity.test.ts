@@ -72,8 +72,8 @@ describe("verifyIdentitySpiffe", () => {
 		await expect(verifyIdentitySpiffe(client, AGENT_ID)).rejects.toThrow(
 			SpiffeVerificationError,
 		);
-		// The challenge was requested, but verify-svid was NOT — no partial success.
-		expect(client.post).toHaveBeenCalledTimes(1);
+		// No request at all: an unobtainable SVID must not burn the rate-limited challenge.
+		expect(client.post).not.toHaveBeenCalled();
 		try {
 			await verifyIdentitySpiffe(makePoster(), AGENT_ID);
 		} catch (err) {
@@ -90,12 +90,12 @@ describe("verifyIdentitySpiffe", () => {
 			verifyIdentitySpiffe(client, AGENT_ID, { log }),
 		).rejects.toMatchObject({ reason: "autofetch-unavailable" });
 
-		// The auto-fetch path was attempted and reported as unavailable (no silent no-op).
+		// The auto-fetch path was reported as unavailable (no silent no-op).
 		expect(log).toHaveBeenCalledTimes(1);
 		expect(log.mock.calls[0]?.[0]).toContain("not available");
-		expect(log.mock.calls[0]?.[0]).toContain(AUDIENCE);
-		// verify-svid is never reached without an SVID.
-		expect(client.post).toHaveBeenCalledTimes(1);
+		expect(log.mock.calls[0]?.[0]).toContain("unix:///tmp/spire.sock");
+		// Neither the challenge nor verify-svid is reached without an SVID.
+		expect(client.post).not.toHaveBeenCalled();
 	});
 
 	it("propagates HTTP-layer errors from verify-svid (e.g. 422)", async () => {

@@ -3,7 +3,7 @@ import { verifyEnvelopeSender } from "../crypto/agent-keys.js";
 import type { InnerEnvelope } from "../crypto/envelope.js";
 import type { VerificationStatus } from "../crypto/message.js";
 import type { SigContext } from "../crypto/sign.js";
-import { seedOwnPins } from "../http.js";
+import { seedOwnPins } from "../crypto/key-pins.js";
 import type { ReaderClient } from "./client.js";
 import type { ReadKey } from "./keys.js";
 import type { Party, Row } from "./rows.js";

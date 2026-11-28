@@ -11,7 +11,7 @@ import {
 	openEscrow,
 } from "../crypto/escrow-open.js";
 import type { VerifiedAgentKeys } from "../crypto/key-chain.js";
-import { seedOwnPins } from "../http.js";
+import { seedOwnPins } from "../crypto/key-pins.js";
 import type { ReadContext } from "./context.js";
 import { isCryptoFailure } from "./guards.js";
 import { type EscrowCopy, parseCopy, type Entry } from "./escrow-copy.js";

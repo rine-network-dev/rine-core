@@ -5,7 +5,7 @@
  * and a harness greps them.
  */
 import { describe, expect, it } from "vitest";
-import { MLS_EVICTED_BY_COMMIT, seatUpdateLine } from "../src/mls-seat-sentences.js";
+import { MLS_EVICTED_BY_COMMIT, catchUpNote, seatUpdateLine } from "../src/mls-seat-sentences.js";
 import {
 	SeatDeferReason,
 	SeatFailReason,
@@ -97,5 +97,23 @@ describe("seatUpdateLine", () => {
 		expect(MLS_EVICTED_BY_COMMIT).toBe(
 			"This agent was removed from the group by a commit it just replayed: messages that already arrived still open, and nothing committed after the Remove ever will.",
 		);
+	});
+});
+
+describe("catchUpNote", () => {
+	it("test_catch_up_note_when_commits_were_applied_then_it_says_how_many_and_where_the_view_is", () => {
+		expect(catchUpNote({ processed: 3, epoch: 9, evicted: false })).toBe(
+			"Caught up on 3 missed group commit(s); this view is now at epoch 9.",
+		);
+	});
+
+	it("test_catch_up_note_when_the_agent_was_evicted_then_it_is_the_eviction_sentence", () => {
+		expect(catchUpNote({ processed: 2, epoch: 4, evicted: true })).toBe(MLS_EVICTED_BY_COMMIT);
+	});
+
+	it("test_catch_up_note_when_nothing_was_applied_then_it_is_silent", () => {
+		expect(catchUpNote({ processed: 0, epoch: 9, evicted: false })).toBeNull();
+		expect(catchUpNote(null)).toBeNull();
+		expect(catchUpNote(undefined)).toBeNull();
 	});
 });

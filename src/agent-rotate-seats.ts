@@ -1,6 +1,6 @@
 import { type ApiGetPoster, performKeyRotation } from "./agent-rotate.js";
 import type { AgentRead } from "./api-types.js";
-import type { CustodyDirs } from "./custody.js";
+import type { CustodyReadDirs } from "./custody.js";
 import type { HttpClient } from "./http.js";
 import type { RotationSettlement } from "./mls-seat-update.js";
 import { settleRotation } from "./mls-seat-sweep.js";
@@ -20,7 +20,7 @@ export interface RotationReport extends RotationSettlement {
  */
 export async function rotateAgentWithSeats(
 	client: HttpClient & ApiGetPoster,
-	dirs: CustodyDirs,
+	dirs: CustodyReadDirs,
 	agentId: string,
 ): Promise<RotationReport> {
 	const agent = await performKeyRotation(client, dirs, agentId);

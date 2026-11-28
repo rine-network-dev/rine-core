@@ -22,26 +22,8 @@
  */
 import * as fs from "node:fs";
 import { join } from "node:path";
+import { isAbsentError } from "../errno.js";
 import { mlsGroupIdBytes, mlsStoreRoot } from "./mls.js";
-
-/** The `errno` codes that mean "no state file", as opposed to a store I/O failure. */
-const ABSENT_CODES = ["ENOENT", "ENOTDIR"];
-
-/**
- * Whether a failed store read means "not there" rather than "cannot be read".
- *
- * 🔴 One list, one branch, every site. The two are not interchangeable: absent
- * is an ANSWER — the agent holds no state — while an I/O failure is a broken
- * installation, and letting the second answer as the first turns a store that
- * cannot be opened into a confident "this agent was never in a group". Every
- * caller here rethrows what this refuses, exactly as `loadMlsGroup` does.
- *
- * The branch keys on `errno`, never on a message.
- */
-function isAbsent(err: unknown): boolean {
-	const code = (err as NodeJS.ErrnoException).code;
-	return code !== undefined && ABSENT_CODES.includes(code);
-}
 
 /** @internal Where the native core keeps the groups of one store root, one directory each. */
 export function groupsDirIn(storeRoot: string): string {
@@ -108,7 +90,7 @@ export function stateStamp(
 		});
 		return `${stat.mtimeNs}:${stat.size}:${stat.ino}`;
 	} catch (err) {
-		if (isAbsent(err)) return null;
+		if (isAbsentError(err)) return null;
 		throw err;
 	}
 }
@@ -131,7 +113,7 @@ export function holdsMlsStore(configDir: string, agentId: string): boolean {
 	try {
 		return fs.statSync(mlsStoreRoot(configDir, agentId)).isDirectory();
 	} catch (err) {
-		if (isAbsent(err)) return false;
+		if (isAbsentError(err)) return false;
 		throw err;
 	}
 }
@@ -162,7 +144,7 @@ export function holdsAnyMlsState(configDir: string, agentId: string): boolean {
 	try {
 		entries = fs.readdirSync(groups, { withFileTypes: true });
 	} catch (err) {
-		if (isAbsent(err)) return false;
+		if (isAbsentError(err)) return false;
 		throw err;
 	}
 	for (const entry of entries) {
@@ -173,7 +155,7 @@ export function holdsAnyMlsState(configDir: string, agentId: string): boolean {
 		} catch (err) {
 			// A group directory without its state file is a retired group, not a
 			// failure — the same "absent is an answer" branch, one level down.
-			if (isAbsent(err)) continue;
+			if (isAbsentError(err)) continue;
 			throw err;
 		}
 	}

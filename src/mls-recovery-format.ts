@@ -83,16 +83,17 @@ export function mlsInitInFlightSync(groupRef: string): string {
  *
  *   - `cli-resume-admission` — `rine group resume-admission`, which branches to
  *     `initMlsGroup` on an unlatched group (`rine-cli`'s group verbs).
- *   - `sdk-resume-admission` — the Python SDK's `resume_admission()`, whose
- *     `_resume` does the same branch.
- *   - `tool-group-reclaim` — `rine_group_reclaim` where it wraps that Python
- *     method (`rine-crewai`, `rine-langchain`, `rine-hermes`).
- *   - `none` — every surface whose nearest verb throws instead of founding.
- *     🔴 The TypeScript SDK's `resumeMlsAdmission` is one of them: it requires
- *     local MLS state and there is none here, so `rine-ts-sdk`, `rine-mastra`,
- *     `rine-eve`, `rine-mcp` and `rine-openclaw` name no verb. Naming a verb
- *     that refuses is the failure mode {@link notAnMlsGroupResume} exists to
- *     prevent, one level up.
+ *   - `sdk-resume-admission` — the SDK's own verb, which branches to
+ *     `initMlsGroup` on an unlatched group. Each stack spells it its own way:
+ *     this one `resumeMlsAdmission()` (`rine-ts-sdk`), the Python SDK's
+ *     `resume_admission()`.
+ *   - `tool-group-reclaim` — `rine_group_reclaim` where it wraps that verb
+ *     (`rine-crewai`, `rine-langchain`, `rine-hermes`, `rine-mastra`,
+ *     `rine-eve`).
+ *   - `none` — every surface whose nearest verb throws instead of founding:
+ *     `rine-mcp` and `rine-openclaw`. Naming a verb that refuses is the
+ *     failure mode {@link notAnMlsGroupResume} exists to prevent, one level
+ *     up.
  *
  * It is a value rather than a caller-supplied string so the clauses live here,
  * with the sentence they are part of, instead of drifting across the surfaces
@@ -117,16 +118,14 @@ export type UnfoundedGroupRepair =
  * that token, which is what the two stacks had already done to each other on a
  * sentence nothing bound.
  *
- * `null` is a surface whose nearest verb refuses instead of founding. The
- * TypeScript SDK's `resumeMlsAdmission` requires local MLS state and there is
- * none here, and `rine-mcp`'s `rine_group_reclaim` refuses an unlatched group
- * outright — so `rine-ts-sdk`, `rine-mastra`, `rine-eve`, `rine-mcp` and
- * `rine-openclaw` name no verb. Naming one that refuses is the failure mode
- * {@link notAnMlsGroupResume} exists to prevent, one level up.
+ * `null` is a surface whose nearest verb refuses instead of founding:
+ * `rine-mcp`'s `rine_group_reclaim` refuses an unlatched group outright, so
+ * `rine-mcp` and `rine-openclaw` name no verb. Naming one that refuses is the
+ * failure mode {@link notAnMlsGroupResume} exists to prevent, one level up.
  */
 const REPAIR_VERBS: Record<UnfoundedGroupRepair, string | null> = {
 	"cli-resume-admission": "rine group resume-admission",
-	"sdk-resume-admission": "resume_admission()",
+	"sdk-resume-admission": "resumeMlsAdmission()",
 	"tool-group-reclaim": "rine_group_reclaim",
 	none: null,
 };

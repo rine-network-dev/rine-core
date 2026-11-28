@@ -14,7 +14,9 @@ import {
 	signJws,
 	toBase64Url,
 } from "./crypto/index.js";
+import { configDirAt } from "./config-location.js";
 import { branchPublication } from "./org-branch.js";
+import { conflict, refusal } from "./onboard-refusal.js";
 import { fetchOAuthToken } from "./token.js";
 import {
 	PHRASE_FILE,
@@ -52,27 +54,6 @@ export function validateSlug(slug: string): boolean {
 	return /^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$/.test(slug);
 }
 
-/** The server's `detail`, or "" when the body carries none. */
-async function bodyDetail(res: Response): Promise<string> {
-	const body = (await res.json().catch(() => ({}))) as { detail?: unknown };
-	if (typeof body.detail === "string") return body.detail;
-	return body.detail ? JSON.stringify(body.detail) : "";
-}
-
-async function failureDetail(res: Response): Promise<string> {
-	return (await bodyDetail(res)) || res.statusText;
-}
-
-/**
- * The 409 message on both registration calls. The server names which value collided
- * (email, slug or org id) in `detail`; only the slug has a code of its own, so the sentence
- * is the one signal for all three.
- */
-async function conflictMessage(res: Response): Promise<string> {
-	const detail = await bodyDetail(res);
-	return `Conflict: ${detail || "email, slug or org id already registered"}`;
-}
-
 const b64 = toBase64Url;
 
 /**
@@ -91,14 +72,17 @@ export async function performRegistration(
 	profile: string,
 	params: { email: string; slug: string; name: string },
 	onProgress?: (pct: number) => void,
+	extraHeaders?: Record<string, string>,
 ): Promise<RegistrationResult> {
-	assertFreshOwnerDir(dirs.ownerDir, dirs.configDir);
+	assertFreshOwnerDir(dirs.ownerDir, configDirAt(dirs.configDir));
+	const send: typeof fetch = (input, init) =>
+		fetch(input, { ...init, headers: { ...extraHeaders, ...init?.headers } });
 	const root = crypto.getRandomValues(new Uint8Array(32));
 	const org = deriveOrg(root);
 	const main = deriveBranch(org, MAIN_BRANCH);
 
 	// Step 1: POST /auth/register → PoW challenge
-	const challengeRes = await fetch(`${apiUrl}/auth/register`, {
+	const challengeRes = await send(`${apiUrl}/auth/register`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
@@ -109,12 +93,11 @@ export async function performRegistration(
 			org_pq_signing_public_key: b64(org.mlDsa65.publicKey),
 		}),
 	});
-	if (challengeRes.status === 409)
-		throw new Error(await conflictMessage(challengeRes));
-	if (challengeRes.status === 429)
-		throw new Error("Rate limited — please wait before retrying");
 	if (!challengeRes.ok) {
-		throw new Error(`Registration failed: ${await failureDetail(challengeRes)}`);
+		throw await refusal(challengeRes, "Registration failed", {
+			409: conflict,
+			429: () => "Rate limited — please wait before retrying",
+		});
 	}
 	const challenge = (await challengeRes.json()) as ChallengeResponse;
 
@@ -141,7 +124,7 @@ export async function performRegistration(
 			principal: principalString({ kind: PrincipalKind.Org, orgId: org.orgId }),
 		},
 	});
-	const solveRes = await fetch(`${apiUrl}/auth/register/solve`, {
+	const solveRes = await send(`${apiUrl}/auth/register/solve`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
@@ -162,11 +145,10 @@ export async function performRegistration(
 	});
 	if (!solveRes.ok) {
 		if (solveRes.status < 500) removeOwnerFiles(dirs.ownerDir);
-		if (solveRes.status === 409)
-			throw new Error(await conflictMessage(solveRes));
-		if (solveRes.status === 410)
-			throw new Error("Challenge expired — please try again");
-		throw new Error(`Solve failed: ${await failureDetail(solveRes)}`);
+		throw await refusal(solveRes, "Solve failed", {
+			409: conflict,
+			410: () => "Challenge expired — please try again",
+		});
 	}
 	const data = (await solveRes.json()) as { org_id: string };
 	if (data.org_id !== org.orgId) {
@@ -181,7 +163,7 @@ export async function performRegistration(
 		cacheToken(
 			dirs.ownerDir,
 			principalString(signer.principal),
-			await fetchOAuthToken(apiUrl, signer),
+			await fetchOAuthToken(apiUrl, signer, { fetch: send }),
 		);
 	} catch {
 		// token cache failure is non-fatal

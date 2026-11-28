@@ -39,7 +39,7 @@ import type {
 	ResolveOptions,
 	SeatedGroupTarget,
 } from "./recipient-target.js";
-import { fetchAgents } from "./resolve-agent.js";
+import { fetchAgents } from "./acting-roster.js";
 import { UUID_RE, normalizeHandle } from "./resolve-handle.js";
 
 /**

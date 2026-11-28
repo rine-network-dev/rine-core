@@ -5,13 +5,13 @@ import {
 	type ResolvedActor,
 	actorFromEnv,
 	actorRefusal,
-	ambiguousActorRefusal,
 	ignoredActorWarning,
 	singleActorValue,
 	unknownActorRefusal,
 	unknownHandleRefusal,
 } from "./actor.js";
-import type { AgentRead, ListResponse } from "./api-types.js";
+import { actingRoster, findInAgents, localActorId } from "./acting-roster.js";
+import type { AgentRead } from "./api-types.js";
 import type { HttpClient } from "./http.js";
 import { UUID_RE, normalizeHandle, resolveHandleViaWebFinger } from "./resolve-handle.js";
 
@@ -68,53 +68,6 @@ export async function resolveToUuid(apiUrl: string, value: string): Promise<stri
 		);
 	}
 	return resolved;
-}
-
-/** Fetch the org's agent list. Pure function — no caching. */
-export async function fetchAgents(client: HttpClient): Promise<AgentRead[]> {
-	const data = (await client.get("/agents")) as ListResponse<AgentRead>;
-	return data.items;
-}
-
-/**
- * The agent one actor value names, under whichever spelling it used, or `null`
- * when this org has nobody by that name or handle.
- *
- * 🔴 **The one matcher, and it answers rather than refusing.** A miss is a
- * verdict {@link resolveAgent} owns — on a one-agent org it falls back to that
- * agent, on any other roster it refuses — so wrapping a raiser in a `try` to
- * discover "no match" would make the fallback exception-driven control flow and
- * would swallow the ambiguity refusal below with it. The Python twin is
- * `rine-sdk/src/rine/_resolve.py::_find_in_agents`.
- *
- * A bare name collects **every** match and refuses on more than one. A bare
- * name is not unique in an org — {@link ambiguousActorRefusal} documents the
- * four ways a duplicate is reachable on today's server — and this answer decides
- * which identity a request *acts as*, so a silent pick between two candidates is
- * a wrong identity rather than a slow one. That refusal is the one miss this
- * function still raises, because "two agents answer to this" is not a miss.
- *
- * Both spellings of a short-form handle match the stored one: the wanted handle
- * and each candidate go through {@link normalizeHandle} (`bot@acme` →
- * `bot@acme.rine.network`) before they are compared, so widening that rung did
- * not make the short form the one spelling that refuses. `handle` is nullable on
- * the wire — `POST /agents` mints one only when the org has a slug — and an
- * agent with no handle matches no handle.
- */
-function findInAgents(agents: AgentRead[], target: string): string | null {
-	if (target.includes("@")) {
-		const want = normalizeHandle(target).toLowerCase();
-		const match = agents.find(
-			(a) => a.handle && normalizeHandle(a.handle).toLowerCase() === want,
-		);
-		return match ? match.id : null;
-	}
-	const lower = target.toLowerCase();
-	const matches = agents.filter((a) => a.name.toLowerCase() === lower);
-	const first = matches[0];
-	if (first === undefined) return null;
-	if (matches.length > 1) throw new Error(ambiguousActorRefusal(matches, target));
-	return first.id;
 }
 
 /**
@@ -233,7 +186,10 @@ export async function resolveAgent(
  * The agent list is fetched only when it can change the answer: a UUID is
  * already the value the wire wants, so it alone costs no round trip. A handle
  * costs one, because it is resolved against the caller's own agents like every
- * other spelling of this slot — see {@link resolveAgent}.
+ * other spelling of this slot — see {@link resolveAgent}. A client that signs
+ * per tier knows its dir's agent, so nothing named, or that agent's id or
+ * handle, costs no round trip either; a sibling is listed as admin
+ * ({@link actingRoster}).
  *
  * 🔴 `origin` is for the caller that already climbed rung 3 and hands the
  * result down as `explicit` — `rine-mcp`'s `namedActingAgent` does, because it
@@ -263,7 +219,9 @@ export async function resolveActor(
 	const argued = singleActorValue(explicit, alias, surface);
 	const named = argued ?? actorFromEnv();
 	if (named !== undefined && UUID_RE.test(named)) return { agentId: named };
-	const agents = await fetchAgents(client);
+	const local = localActorId(client, named);
+	if (local !== undefined) return { agentId: local };
+	const agents = await actingRoster(client, named);
 	const resolved = await resolveAgent(
 		agents,
 		named,

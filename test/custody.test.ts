@@ -11,7 +11,7 @@ import {
 	saveAgentKeys,
 } from "../src/crypto/index.js";
 import { ORG_CLAIM_MISMATCH, resolveAuth } from "../src/auth-resolve.js";
-import { loadCustody, localAgentIds } from "../src/custody.js";
+import { NoCustodyError, assertCustody, loadCustody, localAgentIds } from "../src/custody.js";
 import { saveRoot } from "../src/owner.js";
 import { PrincipalKind } from "../src/principal.js";
 import { saveProfiles } from "../src/profiles.js";
@@ -63,8 +63,82 @@ describe("loadCustody", () => {
 		expect(custody.branch.reader.publicKey).toEqual(derived.reader.publicKey);
 	});
 
-	it("test_loadCustody_when_neither_root_nor_branch_files_then_throws", () => {
-		expect(() => loadCustody(dirs(), BRANCH)).toThrow(/No key material/);
+	it("test_loadCustody_when_no_owner_dir_is_given_then_a_root_in_one_is_never_read", () => {
+		saveRoot(ownerDir, FIXTURE_ROOT);
+
+		expect(() => loadCustody({ configDir }, BRANCH)).toThrow(NoCustodyError);
+	});
+
+	it("test_loadCustody_when_no_owner_dir_is_read_then_the_refusal_does_not_ask_for_one", () => {
+		expect(() => loadCustody({ configDir }, BRANCH)).toThrow(
+			`This runtime reads no owner directory and has no key for branch '${BRANCH}' in ${configDir}, ` +
+				"so this runtime cannot create an agent or rotate its keys. Run it where the org root lives.",
+		);
+	});
+
+	it("test_loadCustody_when_neither_root_nor_branch_files_then_the_error_names_both_dirs_and_the_fix", () => {
+		const err = (() => {
+			try {
+				loadCustody(dirs(), BRANCH);
+			} catch (e) {
+				return e;
+			}
+		})();
+
+		expect(err).toBeInstanceOf(NoCustodyError);
+		expect(err).toMatchObject({ branch: BRANCH, ownerDir, configDir });
+		expect((err as Error).message).toBe(
+			`There is no org root in ${ownerDir} and no key for branch '${BRANCH}' in ${configDir}, ` +
+				"so this runtime cannot create an agent or rotate its keys. " +
+				"Run it where the org root lives, or point RINE_OWNER_DIR at it.",
+		);
+	});
+});
+
+describe("assertCustody", () => {
+	const holdBranchKeys = () => {
+		saveBranchSecrets(configDir, deriveBranch(org(), BRANCH));
+		saveProfiles(configDir, {
+			default: { org_id: org().orgId, principal: `branch:${org().orgId}:${BRANCH}`, branch: BRANCH },
+		});
+	};
+
+	it("test_assertCustody_when_the_owner_dir_holds_the_root_then_it_passes", () => {
+		saveRoot(ownerDir, FIXTURE_ROOT);
+
+		expect(() => assertCustody(dirs(), BRANCH)).not.toThrow();
+	});
+
+	it("test_assertCustody_when_a_delegate_holds_the_branch_keys_then_it_passes", () => {
+		holdBranchKeys();
+
+		expect(() => assertCustody(dirs(), BRANCH)).not.toThrow();
+		expect(() => assertCustody({ configDir }, BRANCH)).not.toThrow();
+	});
+
+	it("test_assertCustody_when_the_branch_keys_have_no_profile_then_it_refuses_as_loadCustody_does", () => {
+		saveBranchSecrets(configDir, deriveBranch(org(), BRANCH));
+
+		expect(() => assertCustody(dirs(), BRANCH)).toThrow(NoCustodyError);
+		expect(() => loadCustody(dirs(), BRANCH)).toThrow(NoCustodyError);
+	});
+
+	it("test_assertCustody_when_no_owner_dir_is_read_then_a_root_in_one_does_not_count", () => {
+		saveRoot(ownerDir, FIXTURE_ROOT);
+
+		expect(() => assertCustody({ configDir }, BRANCH)).toThrow(NoCustodyError);
+	});
+
+	it("test_assertCustody_when_no_custody_then_it_throws_the_same_sentence_loadCustody_does", () => {
+		const sentence = (fn: () => unknown) => {
+			try {
+				fn();
+			} catch (e) {
+				return (e as Error).message;
+			}
+		};
+
+		expect(sentence(() => assertCustody(dirs(), BRANCH))).toBe(sentence(() => loadCustody(dirs(), BRANCH)));
 	});
 });
 

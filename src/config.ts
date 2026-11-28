@@ -1,65 +1,16 @@
 import { randomBytes } from "node:crypto";
 import * as fs from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
-import { UPGRADE_DETAIL } from "./crypto/upgrade-detail.js";
+import { dirname, join } from "node:path";
+import { isErrno } from "./errno.js";
+import { fsyncDir } from "./fsync.js";
 import { refusesHardLinks } from "./hard-links.js";
 import type { TokenCache } from "./types.js";
 
 export const DEFAULT_API_URL = "https://rine.network";
 
-export const PROFILES_FILE = "profiles.json";
-/** The retired sign-in file. Discovery refuses a dir that holds only this one. */
-const LEGACY_SIGN_IN_FILE = "credentials.json";
-
-function refuseRetiredSignIn(dir: string): void {
-	if (
-		!fs.existsSync(join(dir, PROFILES_FILE)) &&
-		fs.existsSync(join(dir, LEGACY_SIGN_IN_FILE))
-	) {
-		throw new Error(UPGRADE_DETAIL);
-	}
-}
-
-/**
- * Resolve the runtime config directory.
- * Priority: RINE_CONFIG_DIR > ~/.config/rine > cwd/.rine
- * Reading: first candidate with profiles.json wins. A candidate that holds the
- * retired sign-in file and no profiles.json stops discovery with the upgrade
- * text; it is never silently skipped.
- * Writing: first candidate where mkdir succeeds.
- */
-export function resolveConfigDir(): string {
-	if (process.env.RINE_CONFIG_DIR) {
-		refuseRetiredSignIn(process.env.RINE_CONFIG_DIR);
-		return process.env.RINE_CONFIG_DIR;
-	}
-
-	const candidates = [
-		join(homedir(), ".config", "rine"),
-		join(process.cwd(), ".rine"),
-	];
-
-	for (const dir of candidates) {
-		refuseRetiredSignIn(dir);
-		if (fs.existsSync(join(dir, PROFILES_FILE))) return dir;
-	}
-
-	// No profiles anywhere — return first candidate we can write to (onboarding case)
-	for (const dir of candidates) {
-		try {
-			fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-			return dir;
-		} catch {}
-	}
-
-	// Last resort: return preferred path, let downstream fail with a clear error
-	return candidates[0] as string;
-}
-
 /** Resolve API URL from environment or default. */
 export function resolveApiUrl(): string {
-	return (process.env.RINE_API_URL ?? DEFAULT_API_URL).replace(/\/$/, "");
+	return (process.env.RINE_API_URL ?? DEFAULT_API_URL).replace(/\/+$/, "");
 }
 
 export function ensureDir(dir: string): void {
@@ -107,8 +58,16 @@ function writeTemp(path: string, content: string | Uint8Array): string {
  * Atomically write a 0600 file (tmp + rename), replacing any file at `path`:
  * the crash-safe write of the agent key files, the profile/token stores, the
  * owner-dir root files and the x402 wallet policy + spend journal.
+ *
+ * `durableEntry` also syncs the directory, so the new name survives a power loss
+ * and not only the bytes. It costs one more disk flush per write, so only a caller
+ * whose file cannot be regenerated or re-fetched asks for it (the hook secret store).
  */
-export function writeAtomic(path: string, content: string | Uint8Array): void {
+export function writeAtomic(
+	path: string,
+	content: string | Uint8Array,
+	options: { durableEntry?: boolean } = {},
+): void {
 	const tmpPath = writeTemp(path, content);
 	try {
 		fs.renameSync(tmpPath, path);
@@ -116,6 +75,7 @@ export function writeAtomic(path: string, content: string | Uint8Array): void {
 		fs.rmSync(tmpPath, { force: true });
 		throw error;
 	}
+	if (options.durableEntry) fsyncDir(dirname(path));
 }
 
 /**
@@ -131,7 +91,7 @@ export function linkExclusive(source: string, path: string): boolean {
 		return true;
 	} catch (error) {
 		if (!refusesHardLinks(error)) {
-			if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+			if (isErrno(error, "EEXIST")) return false;
 			throw error;
 		}
 	}
@@ -139,7 +99,7 @@ export function linkExclusive(source: string, path: string): boolean {
 		createExclusive(path, fs.readFileSync(source));
 		return true;
 	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+		if (isErrno(error, "EEXIST")) return false;
 		throw error;
 	}
 }

@@ -11,13 +11,17 @@
 // is held across an ACME order and no one waits for it: a run that finds it held
 // skips. The Python SDK's spend and profiles locks run the same protocol
 // (`rine._file_lock`), so a lock written by one language is read for staleness by
-// the other. The body is `{"pid", "acquired_at", "token"}`: the token is this
+// the other. The body is `{"pid", "host", "acquired_at", "token"}`: the token is this
 // acquire's own, so a release removes the lock only while it is still the holder's.
+// A lock stamped with THIS host whose pid no longer exists is a crashed holder's and is
+// stale at once, however young; a lock from another host (or one with no `host`, written
+// before the field existed) can only age out, because a pid means nothing off its host.
 
 import { randomBytes } from "node:crypto";
 import * as fs from "node:fs";
 import { dirname } from "node:path";
 import { createAtomicExclusive } from "./config.js";
+import { type LockFile, lockBody, lockState } from "./lock-file.js";
 import { sleep } from "./timing.js";
 
 /** When a lock counts as stale, how long to try before giving up, and how often to retry. */
@@ -39,45 +43,6 @@ export class FileLockBusyError extends Error {
 		super(`${path} is held by another process; retry when it finishes`);
 		this.name = "FileLockBusyError";
 	}
-}
-
-interface LockFile {
-	pid: number;
-	acquired_at: number;
-	token?: string;
-}
-
-function lockBody(nowMs: number, token: string): string {
-	const body: LockFile = { pid: process.pid, acquired_at: nowMs, token };
-	return `${JSON.stringify(body)}\n`;
-}
-
-// Lock states observed after a failed (EEXIST) create — mirrors the Python names.
-// MISSING is deliberately NOT stealable: a lock that already vanished is a normal
-// release, not a crashed holder, and stealing on ENOENT is a TOCTOU trap (a new
-// holder could have re-created it fresh between our read and the steal → two holders).
-type LockState = "missing" | "fresh" | "stale";
-
-function lockState(path: string, nowMs: number, staleMs: number): LockState {
-	let raw: string;
-	let acquiredAt: number;
-	try {
-		raw = fs.readFileSync(path, "utf-8");
-		// An empty lock is a holder between its in-place create and its write (a
-		// filesystem without hard links), so its age is the file's own.
-		acquiredAt =
-			raw === ""
-				? fs.statSync(path).mtimeMs
-				: Number((JSON.parse(raw) as LockFile).acquired_at);
-	} catch (err) {
-		return (err as NodeJS.ErrnoException).code === "ENOENT"
-			? "missing"
-			: "stale"; // unreadable or garbage — a crashed writer's leftovers
-	}
-	if (!Number.isFinite(acquiredAt)) return "stale";
-	// A stamp from the future (a wall clock stepped back) reads as fresh: it may be a
-	// live holder's, and stealing it would give the lock two holders.
-	return nowMs - acquiredAt < staleMs ? "fresh" : "stale";
 }
 
 /**

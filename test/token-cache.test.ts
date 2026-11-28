@@ -9,7 +9,7 @@ import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getOrRefreshToken } from "../src/http.js";
+import { getOrRefreshToken } from "../src/token.js";
 import { TEST_SIGNER } from "./signer-fixture.js";
 
 // Mock only loadTokenCache so the cache always appears empty (forces fresh fetch).

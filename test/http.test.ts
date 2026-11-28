@@ -2,7 +2,8 @@ import * as fs from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HttpClient, fetchOAuthToken, getOrRefreshToken } from "../src/http.js";
+import { HttpClient } from "../src/http.js";
+import { fetchOAuthToken, getOrRefreshToken } from "../src/token.js";
 import { RineApiError } from "../src/errors.js";
 import { cacheToken } from "../src/config.js";
 import { principalString } from "../src/principal.js";
@@ -93,7 +94,8 @@ describe("HttpClient", () => {
 
 		await client.get("/test");
 		expect(tokenFn).toHaveBeenCalledTimes(2);
-		expect(tokenFn).toHaveBeenLastCalledWith(true); // force refresh
+		// The retry forces a refresh for the same scope: an unknown route signs as the agent.
+		expect(tokenFn).toHaveBeenLastCalledWith(true, { tier: "agent", actor: undefined });
 	});
 
 	it("throws RineApiError on non-ok response", async () => {

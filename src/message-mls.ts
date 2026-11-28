@@ -12,6 +12,7 @@ import type { DecryptResult, EncryptResult } from "./crypto/message.js";
 import { loadMlsState } from "./crypto/mls-state.js";
 import { isRecoverableMlsRead, openMlsGroup } from "./crypto/mls.js";
 import { signMessage } from "./crypto/sign.js";
+import { withRecoverySync } from "./crypto/thread-catchup.js";
 import { ENCRYPTION_VERSIONS } from "./encryption-versions.js";
 import { openPeerMlsGroup } from "./mls-allowed.js";
 import { catchUpMlsGroup } from "./mls-catchup.js";
@@ -182,8 +183,12 @@ export async function readMlsGroupMessage(row: GroupRow): Promise<DecryptResult>
 	// work a read did to make itself possible — so it is reported the same
 	// way. A recovering read is the one most likely to have applied a large
 	// backlog, and the one where a reader most wants to know it.
-	return {
-		...(await decryptMlsMessage(row)),
-		catchUp: recovered,
-	};
+	//
+	// The retry can still throw. The sync has run by then, so it rides on the
+	// error rather than being lost with the read: an eviction above all.
+	try {
+		return { ...(await decryptMlsMessage(row)), catchUp: recovered };
+	} catch (err) {
+		throw withRecoverySync(err, recovered);
+	}
 }

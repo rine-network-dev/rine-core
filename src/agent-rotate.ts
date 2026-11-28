@@ -1,6 +1,6 @@
 import { agentRotateRequest } from "./agent-body.js";
 import type { AgentRead } from "./api-types.js";
-import { type CustodyDirs, loadCustody } from "./custody.js";
+import { type CustodyReadDirs, loadCustody } from "./custody.js";
 import {
 	KeyChainError,
 	pinsFor,
@@ -8,7 +8,7 @@ import {
 	verifyKeyChain,
 } from "./crypto/index.js";
 import { getPublishedKeys } from "./crypto/published-keys.js";
-import { heldKeyGen } from "./recover.js";
+import { heldKeyGen } from "./recover-agent.js";
 import type { ApiPoster } from "./spiffe.js";
 
 export interface ApiGetPoster extends ApiPoster {
@@ -25,7 +25,7 @@ export interface ApiGetPoster extends ApiPoster {
  */
 export async function performKeyRotation(
 	client: ApiGetPoster,
-	dirs: CustodyDirs,
+	dirs: CustodyReadDirs,
 	agentId: string,
 ): Promise<AgentRead> {
 	const current = verifyKeyChain(

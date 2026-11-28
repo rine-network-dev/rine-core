@@ -91,6 +91,18 @@ const PY_VERBS = new Map<string, string | null>(
 		.map((m): [string, string | null] => [m[1] ?? "", m[2] ?? null]),
 );
 
+/**
+ * The one verb each stack spells in its own language: the SDK's founding
+ * method, `resume_admission()` over there and `resumeMlsAdmission()` here.
+ * Every other spelling is bound byte for byte.
+ */
+const OWN_SPELLING = new Map([["sdk-resume-admission", "resumeMlsAdmission()"]]);
+
+/** The spelling this stack renders for a repair word, given the Python one. */
+function spelledHere(repair: string, pyVerb: string | null): string | null {
+	return OWN_SPELLING.get(repair) ?? pyVerb;
+}
+
 describe("the Python twin — the fact itself", () => {
 	it("words the never-founded state in exactly the same sentence", () => {
 		expect(MLS_NEVER_FOUNDED_NOTE).toBe(
@@ -158,8 +170,9 @@ describe("the Python twin — the founding verb, spelled once per surface", () =
 		// Read back out of the rendered clause rather than out of a TypeScript
 		// constant: the clause is what an operator sees, and a verb that reached
 		// the map but not the sentence is the failure this binds against.
-		for (const [repair, verb] of PY_VERBS) {
+		for (const [repair, pyVerb] of PY_VERBS) {
 			const said = mlsNeverFoundedSync(repair as UnfoundedGroupRepair);
+			const verb = spelledHere(repair, pyVerb);
 			if (verb === null) {
 				expect(said).toContain("No verb on this surface founds it");
 			} else {
@@ -182,7 +195,7 @@ describe("the Python twin — both derived clause tables", () => {
 		verbTemplate: string,
 		noVerbClause: string,
 	): string {
-		const verb = PY_VERBS.get(repair) ?? null;
+		const verb = spelledHere(repair, PY_VERBS.get(repair) ?? null);
 		return verb === null
 			? noVerbClause
 			: verbTemplate.replace("{verb}", verb);

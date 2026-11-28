@@ -512,6 +512,7 @@ const HEARTBEAT_SEAMS: Record<HeartbeatSeam, readonly string[]> = {
 		// The refusal vocabulary. No MLS work.
 		"MlsWelcomeRefusedError",
 		"isMlsWelcomeRefusedError",
+		"WELCOME_REFUSED_CODE",
 		"MLS_RESYNC_REQUIRED_CODE",
 		"MLS_RESYNC_UNAVAILABLE_CODE",
 		"MlsResyncUnavailableError",
@@ -556,6 +557,8 @@ const HEARTBEAT_SEAMS: Record<HeartbeatSeam, readonly string[]> = {
 		"SeatFailReason",
 		"KeyPackageRotation",
 		"seatUpdateLine",
+		// The sentence a read prints about the commits its catch-up applied.
+		"catchUpNote",
 		// The MLS application-message seal: it ratchets a group this agent
 		// already holds, spends no key package and posts no commit, and the send
 		// that calls it syncs first.

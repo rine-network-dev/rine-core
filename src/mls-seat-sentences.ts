@@ -29,6 +29,29 @@ export const MLS_EVICTED_BY_COMMIT =
 	"messages that already arrived still open, and nothing committed after the " +
 	"Remove ever will.";
 
+/**
+ * The one sentence a read prints about the catch-up it ran, or `null` when it
+ * changed nothing.
+ *
+ * A read of a closed group applies the commits the agent had missed before it
+ * opens anything. An eviction is the outcome with its own sentence above;
+ * commits applied without one get a line saying how many and where that left
+ * the agent's view, so a repaired stale epoch is never silent. A sync that
+ * applied nothing, or no sync, is a current view and says nothing.
+ *
+ * `rine read`, `rine thread` and every surface that renders either print it,
+ * once per read. Its Python twin is `rine._seat_words.catch_up_note`; the two
+ * are bound by a contract test.
+ */
+export function catchUpNote(
+	catchUp: { processed: number; epoch: number; evicted: boolean } | null | undefined,
+): string | null {
+	if (!catchUp) return null;
+	if (catchUp.evicted) return MLS_EVICTED_BY_COMMIT;
+	if (catchUp.processed <= 0) return null;
+	return `Caught up on ${catchUp.processed} missed group commit(s); this view is now at epoch ${catchUp.epoch}.`;
+}
+
 const DEFERRED: Record<SeatDeferReason, (epoch: number | undefined) => string> = {
 	[SeatDeferReason.EpochRace]: () =>
 		"Its leaf still carries an earlier key: another commit landed first; the next sync retries.",

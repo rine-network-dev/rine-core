@@ -17,17 +17,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FUNNEL_TIERS, type FunnelTier } from "../../src/api-types.js";
 
-// `__dirname` is `rine-core/test/funnel`; the Python enum lives in the backend.
-const PY_FUNNEL_TIER = join(
-	__dirname,
-	"..",
-	"..",
-	"..",
-	"src",
-	"rine",
-	"core",
-	"funnel_tier.py",
-);
+// `__dirname` is `rine-core/test/funnel`; the repo root is three levels up.
+const REPO = join(__dirname, "..", "..", "..");
+// The authoritative enum lives in the backend; the Python SDK mirrors it.
+const PY_FUNNEL_TIER = join(REPO, "src", "rine", "core", "funnel_tier.py");
+const PY_SDK_TYPES = join(REPO, "rine-sdk", "src", "rine", "types.py");
 
 /**
  * Extract the string VALUES assigned inside the Python `FunnelTier(StrEnum)`
@@ -35,12 +29,13 @@ const PY_FUNNEL_TIER = join(
  * declaration and the next top-level `def`/`class`. Deliberately strict (only the
  * enum body, not the whole file) so an unrelated string elsewhere never leaks in.
  */
-function pythonFunnelTierValues(): string[] {
-	const src = readFileSync(PY_FUNNEL_TIER, "utf-8");
+function pythonFunnelTierValues(file: string): string[] {
+	const src = readFileSync(file, "utf-8");
 	const classIdx = src.indexOf("class FunnelTier(StrEnum):");
-	expect(classIdx, "FunnelTier StrEnum must exist in funnel_tier.py").toBeGreaterThanOrEqual(
-		0,
-	);
+	expect(
+		classIdx,
+		`FunnelTier StrEnum must exist in ${file}`,
+	).toBeGreaterThanOrEqual(0);
 	const after = src.slice(classIdx);
 	// The enum body ends at the next top-level `def `/`class ` (col 0).
 	const endMatch = after.slice(1).search(/\n(?:def |class )/);
@@ -58,10 +53,18 @@ function pythonFunnelTierValues(): string[] {
 
 describe("FunnelTier contract lockstep across the TS/Python boundary", () => {
 	it("the TS FUNNEL_TIERS witness EXACTLY equals the Python FunnelTier enum values (same set, same order)", () => {
-		const pyValues = pythonFunnelTierValues();
+		const pyValues = pythonFunnelTierValues(PY_FUNNEL_TIER);
 		expect(pyValues.length).toBeGreaterThan(0);
 		// Byte-identical, order-sensitive: catches an added/renamed/reordered tier.
 		expect([...FUNNEL_TIERS]).toEqual(pyValues);
+	});
+
+	it("the Python SDK FunnelTier enum EXACTLY equals the TS FUNNEL_TIERS witness (same set, same order)", () => {
+		// `rine.types.FunnelTier` is what `client.funnel.create(tier=...)` sends and what
+		// `HookRead.termination` parses: a value the server renames must fail here, not at runtime.
+		const sdkValues = pythonFunnelTierValues(PY_SDK_TYPES);
+		expect(sdkValues.length).toBeGreaterThan(0);
+		expect([...FUNNEL_TIERS]).toEqual(sdkValues);
 	});
 
 	it("pins the exact two-tier contract — the only spellings anywhere are zero_trust and shared_edge", () => {

@@ -98,8 +98,9 @@ export function groupAcceptsMlsSendOnly(g: MlsGroupFields): boolean {
  * from the pair it sits between.
  *
  * This is a normal transient state of a healthy group, not a failure: a send
- * made during the window already takes the MLS branch, because the send
- * question is the one {@link groupAcceptsMlsSendOnly} answers. A surface that
+ * made during the window throws `MlsInitInFlightError`, because the send
+ * question is the one {@link groupAcceptsMlsSendOnly} answers and the group has
+ * no MLS state to encrypt with yet. A surface that
  * renders a group therefore has three cases, not two, and rendering this one
  * "sender-key" says the opposite of what the group is doing.
  */

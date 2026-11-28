@@ -20,7 +20,7 @@
 // companion fix lowers the SOA-minimum so any residual poison self-heals fast.
 
 import { Resolver, resolve4, resolveNs } from "node:dns/promises";
-import { sleep } from "../timing.js";
+import { sleepWithSignal } from "../timing.js";
 
 // Grace before the FIRST TXT query. Sized comfortably above the
 // observed worst-case backend propagation (~34s) so the first query never
@@ -47,6 +47,8 @@ export interface PropagationOptions {
 	timeoutMs?: number;
 	intervalMs?: number;
 	sleep?: (ms: number) => Promise<void>;
+	/** Aborting ends the grace delay and the poll at once, rejecting with the signal's reason. */
+	signal?: AbortSignal;
 	resolverFactory?: (fqdn: string) => Promise<TxtResolver>;
 	nsResolve?: (name: string) => Promise<string[]>;
 	a4Resolve?: (host: string) => Promise<string[]>;
@@ -135,7 +137,8 @@ export async function waitForTxtPropagation(
 	const initialDelayMs = opts.initialDelayMs ?? INITIAL_PROPAGATION_DELAY_MS;
 	const timeoutMs = opts.timeoutMs ?? PROPAGATION_TIMEOUT_MS;
 	const intervalMs = opts.intervalMs ?? PROPAGATION_INTERVAL_MS;
-	const doSleep = opts.sleep ?? sleep;
+	const { signal } = opts;
+	const doSleep = opts.sleep ?? ((ms) => sleepWithSignal(ms, signal));
 	const makeResolver =
 		opts.resolverFactory ??
 		((name: string) =>
@@ -143,9 +146,11 @@ export async function waitForTxtPropagation(
 
 	const resolver = await makeResolver(fqdn);
 	await doSleep(initialDelayMs);
+	signal?.throwIfAborted();
 
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
+		signal?.throwIfAborted();
 		try {
 			const records = await resolver.resolveTxt(fqdn);
 			if (recordsMatch(records, expectedValue)) return;

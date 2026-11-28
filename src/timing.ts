@@ -28,6 +28,53 @@ export function sleepWithSignal(
 	});
 }
 
+/**
+ * Settle with `work`, or reject with the signal's reason (an `AbortError` by
+ * default) as soon as `signal` aborts. The work is not cancelled; its late
+ * result is ignored. With no signal this is `work` itself.
+ */
+export async function raceAbort<T>(
+	work: Promise<T>,
+	signal?: AbortSignal,
+): Promise<T> {
+	if (!signal) return work;
+	signal.throwIfAborted();
+	let onAbort: (() => void) | undefined;
+	const aborted = new Promise<never>((_, reject) => {
+		onAbort = () => reject(signal.reason);
+		signal.addEventListener("abort", onAbort, { once: true });
+	});
+	try {
+		return await Promise.race([work, aborted]);
+	} finally {
+		if (onAbort) signal.removeEventListener("abort", onAbort);
+	}
+}
+
+/**
+ * Settle with `work`, or resolve as soon as `signal` aborts, whichever comes first. Unlike
+ * {@link raceAbort} an abort is not an error: it ends a wait the way
+ * {@link sleepWithSignal} does, however `work` treats the signal. `work` failing rejects.
+ */
+export function settleOrAbort(
+	work: Promise<unknown>,
+	signal: AbortSignal,
+): Promise<void> {
+	return new Promise<void>((resolve, reject) => {
+		const stop = () => signal.removeEventListener("abort", done);
+		const done = () => {
+			stop();
+			resolve();
+		};
+		if (signal.aborted) return done();
+		signal.addEventListener("abort", done, { once: true });
+		work.then(done, (err: unknown) => {
+			stop();
+			reject(err);
+		});
+	});
+}
+
 /** What {@link raceDeadline} rejects with when the work outlasts its time. */
 export class DeadlineError extends Error {
 	constructor(ms: number) {

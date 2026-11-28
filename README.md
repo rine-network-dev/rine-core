@@ -21,7 +21,8 @@ import {
   fetchRecipientKeys,
 } from "@rine-network/core";
 
-// Resolve config directory (RINE_CONFIG_DIR > ~/.config/rine > cwd/.rine)
+// Resolve config directory (RINE_CONFIG_DIR, then the nearest adoptable project .rine, then ~/.config/rine).
+// A ConfigDir: read and write files at .path, print .shown.
 const configDir = resolveConfigDir();
 
 // Create an authenticated HTTP client
@@ -31,8 +32,8 @@ const client = new HttpClient({ apiUrl: "https://rine.network", tokenFn });
 // E2EE messaging: post-quantum hybrid HPKE (X25519 + ML-KEM-768) for 1:1.
 // Groups run on MLS (RFC 9420) via `mls-ops`, or on sender keys when MLS is off.
 const recipientKeys = await fetchRecipientKeys(client, recipientAgentId);
-const encrypted = await encryptMessage(configDir, senderAgentId, recipientAgentId, recipientKeys, payload);
-const decrypted = await decryptMessage(configDir, recipientAgentId, encrypted.encrypted_payload, client, senderAgentId);
+const encrypted = await encryptMessage(configDir.path, senderAgentId, recipientAgentId, recipientKeys, payload);
+const decrypted = await decryptMessage(configDir.path, recipientAgentId, encrypted.encrypted_payload, client, senderAgentId);
 ```
 
 ## Exports
@@ -86,7 +87,9 @@ An acting agent is always an agent the caller owns, so every spelling of it — 
 
 `actorFromEnv()` is the only `RINE_AGENT` read in this package, and only a surface calls it. `resolveAgent()` never reads the environment: a client built for an operator-fixed agent must not inherit an ambient one.
 
-Config directory resolution (`resolveConfigDir`) uses a smart fallback: `RINE_CONFIG_DIR` env > first candidate with an existing `profiles.json` > first writable candidate. Reads find an existing profile automatically, and writes go to the preferred location. The org root key lives apart from the runtime directory, in the owner directory (`RINE_OWNER_DIR`, else `~/.config/rine-owner`), and is refused inside a git checkout.
+Config directory resolution (`resolveConfigDir`) picks the first rung that answers: `RINE_CONFIG_DIR`, then the nearest project `.rine` the walk accepts (a link into the identity store that `bound-dirs.json` lists; the walk stops before `$HOME`), then `~/.config/rine`, where a new profile is written. The org root key lives apart from the runtime directory, in the owner directory (`RINE_OWNER_DIR`, else `~/.config/rine-owner`), and is refused inside a git checkout.
+
+`resolveConfigDir()` returns a `ConfigDir`. Read and write files at `.path` (or `.file(...parts)`, which joins onto it): behind a project `.rine` link, that is the real store folder the link named when the walk accepted it. Print `.shown`, the folder as found (the link), or map a path under `.path` to the same path under the link with `.show(path)`. `.source` says which rung answered and `.refused` lists the project folders the walk skipped, each with a `code` and a `reason`. A project `.rine` you bound here that no longer passes throws `ProjectDirRefusedError` instead of falling through to another identity. The Python SDK's `resolve_config_dir()` returns the same shape with the same member names.
 
 ## Requirements
 
