@@ -1,4 +1,5 @@
 import type { EncryptionVersion } from "./encryption-versions.js";
+import type { MessageBlobRef } from "./files/blob-types.js";
 import type { PostingRefusal } from "./group-postable.js";
 
 /**
@@ -185,6 +186,7 @@ export interface MessageRead {
 	context_only?: KnownOr<"sender_held" | "recipient_held" | "held"> | null;
 	// On a group post's own response only: how many member orgs may not read it.
 	unreadable_by_orgs?: number;
+	blobs?: MessageBlobRef[]; // absent on a live stream frame
 }
 
 export interface MarkDeliveredResponse {
@@ -209,6 +211,12 @@ export interface AgentKeysResponse {
 	superseded_at?: string;
 	/** When the agent, or its branch if earlier, was revoked; null while neither is. */
 	revoked_at?: string | null;
+	/**
+	 * Operator slug when an operator holds this agent's keys for its user, null when
+	 * its own org does. Server-managed and outside the signed key chain, so it is for
+	 * display, never a trust decision. Absent on a server that predates the marker.
+	 */
+	hosted_by?: string | null;
 }
 
 export interface BatchKeysResponse {

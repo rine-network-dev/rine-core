@@ -62,6 +62,7 @@ function unparsedRow(id: string): Row {
 		ciphertext: new Uint8Array(),
 		selfCiphertext: null,
 		keyGen: null,
+		blobs: null,
 	};
 }
 

@@ -21,7 +21,9 @@ export async function refusal(
 			: body.detail
 				? JSON.stringify(body.detail)
 				: "";
-	const code = typeof body.error === "string" ? body.error : undefined;
+	// The rine server names its code `error`; a fleet names it `code`.
+	const named = body.error ?? body.code;
+	const code = typeof named === "string" ? named : undefined;
 	const sentence = sentences[res.status] ?? ((d) => `${label}: ${d || res.statusText}`);
 	return new RineApiError(res.status, sentence(detail), res, code, body);
 }

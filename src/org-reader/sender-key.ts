@@ -6,11 +6,11 @@
  */
 import { decodeEnvelope } from "../crypto/envelope.js";
 import type { InnerEnvelope } from "../crypto/envelope.js";
-import type { VerificationStatus } from "../crypto/message.js";
 import { parseSenderKeyWire } from "../crypto/sender-key-wire.js";
 import { chainKeyAt, openGroup } from "../crypto/sender-keys.js";
 import type { SenderKeyState } from "../crypto/sender-keys.js";
 import type { SigContext } from "../crypto/sign.js";
+import type { Verdict } from "./context.js";
 import { distributionState } from "./distribution.js";
 import { isCryptoFailure } from "./guards.js";
 import { noDistribution, ratchetGap, unreadable } from "./gaps.js";
@@ -32,7 +32,7 @@ export interface SenderVerifier {
 		sender: string,
 		sigCtx: SigContext,
 		createdAt: string,
-	): Promise<{ text: string | null; verification: VerificationStatus | null }>;
+	): Promise<Verdict>;
 }
 
 /** The state at `index`, derived forward without keeping skipped keys. */
@@ -155,6 +155,7 @@ export class SenderKeyReader {
 		return readMessage(row, {
 			text: verdict.text,
 			verification: verdict.verification,
+			attachments: verdict.attachments,
 			slot: JSON.stringify([group, keyId, index]),
 			envelope: inner,
 		});

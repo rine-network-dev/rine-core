@@ -4,13 +4,7 @@ import { writeAtomic } from "../config.js";
 import { fromBase64Url, toBase64Url, validatePathId } from "./keys.js";
 import type { SenderKeyState } from "./sender-keys.js";
 
-export function uuidToBytes(uuid: string): Uint8Array {
-	const matches = uuid.replace(/-/g, "").match(/../g);
-	if (!matches) throw new Error(`Invalid UUID: ${uuid}`);
-	return new Uint8Array(matches.map((b) => Number.parseInt(b, 16)));
-}
-
-export { bytesToUuid } from "./bytes.js";
+export { bytesToUuid, uuidToBytes } from "./bytes.js";
 
 interface SenderKeyStateJSON {
 	senderKeyId: string;

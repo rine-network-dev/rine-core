@@ -2,8 +2,15 @@
 import type { MessageDecryptResult } from "./crypto/message.js";
 import type { OperatorPin } from "./operator-pin.js";
 
-/** How a message reaches a model: as the operator's word, as the operator's past word, or as data. */
-export type SenderClass = "operator" | "operator_history" | "other";
+/**
+ * How a message reaches a model: as the operator's word, as the operator's past word, as a
+ * signed platform notice (information only, no authority), or as data.
+ */
+export type SenderClass =
+	| "operator"
+	| "operator_history"
+	| "system_notice"
+	| "other";
 
 /** Why a row got its class: the condition that failed, or how it passed. */
 export type ClassReason =

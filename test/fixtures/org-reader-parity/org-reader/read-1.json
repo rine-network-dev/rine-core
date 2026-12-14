@@ -468,6 +468,8 @@
             "encryption_version": "mls-v1",
             "epoch": 6,
             "text": "{\"text\":\"org-reader-874177 b4 after the recovery\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null
@@ -491,6 +493,8 @@
             "encryption_version": "mls-v1",
             "epoch": 5,
             "text": "{\"text\":\"org-reader-874177 a3 after the removal\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null
@@ -514,6 +518,8 @@
             "encryption_version": "mls-v1",
             "epoch": 4,
             "text": "{\"text\":\"org-reader-874177 a2 hello\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null
@@ -537,6 +543,8 @@
             "encryption_version": "mls-v1",
             "epoch": 3,
             "text": "{\"text\":\"org-reader-874177 c1 hello\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null
@@ -560,6 +568,8 @@
             "encryption_version": "mls-v1",
             "epoch": 2,
             "text": "{\"text\":\"org-reader-874177 b1 hello\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null
@@ -583,6 +593,8 @@
             "encryption_version": "mls-v1",
             "epoch": 2,
             "text": "{\"text\":\"org-reader-874177 a0 first\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null

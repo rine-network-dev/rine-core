@@ -64,7 +64,7 @@
                 "x402_status": null,
                 "x402_rail": null,
                 "payload": {
-                  "encrypted_payload": "AnTW4P7Crlj3lBEe2lyq7FcAACcRH89-SA9GSTFINxJU2FHF-f6GHfIxdMVTbwkY_1ptkJCd-1Ru_oXnr4KA6SrhHM4K4hRgYTnGSjpLXunUmrFOHEHjuXZsnj1KJ6hsDoEMrfmhgGDnJ0f5J4Zu0dthGgH-0RBKuWz7blOe76jNemAqzl5JzE2aAcSisg6HaqQTbYcIMPcemhpzLKaOCI9B8g7QnO3QcnHRlk4MxB7h",
+                  "encrypted_payload": "AnTW4P7Crlj3lBEe2lyq7FcAACcRjmd8I2oVlsnQjB1dC0cLXuZo88NXRIeZKU7m4GiAOZmtpVOJXZo9Y8cQSLZCbqEyN9XhG76eb8_iSuDeN5F-lgya-hXeTDu7iV-O0-_Lu_BRqpaV_0Jkktjw8x7i3U4uIvBlUtZI2utx9CpKlGyC4j_1ICFH6raity0T9MhaceqbKTIf-OjO4oSdSQ6iVk_LGm2rummnDSrZk-rm",
                   "self_encrypted_payload": null,
                   "key_gen": 0
                 }
@@ -108,7 +108,7 @@
                 "x402_status": null,
                 "x402_rail": null,
                 "payload": {
-                  "encrypted_payload": "BGSrHykA0XZejy3zXBRi_zKO_MgA0c0S0smeRwccxG0A0Ncsz3z2ohfg9Zj8Apm5Uccwx9AAm89AyAPyD_zytlRiA5GIcVVLczVB4zX6qSqi9qvZhWSW551CZv-RLdr1NbdQ6lq6QIx1ieKQy8UkpBmpCC8dafD8B3a7Lni27JtrQbt37zqTj_L14rxVwa0qKgwlwRAalanY_Ng5sQgMj-iNBD0UffPausWqSiv5g55kEkDxxwvRoJ3q8W1lvZB4bSKc_G2S6RHKsOULSM3k-cfkF1EU7_-XrTVj0brBzHYy5yaoLNeczpTp1kWrZquv5jBt9gYT9N5b6HX0mvumFIvBZNSnPZj6DAaoadBkrRvUs5CKyoqjapHMu7ZDusKXx1_CI7JWX4DPaTfM8B1X485ZL33infCq0ODNDV--_ZNJj0Dg2C5NQ9MnkJJGWh2tK1T-oPbIHns3tGinQsiQYwilmLh9CltXzcifGxew8RQ6_OzX2vbDPBn1_PA63_ATFRVugencWk5qs8PJ3F1HRh4edQrLtI79fxY3DDDvLEFWcNa6Hlol8BiNf1FRaNT3dTpsdSHLEG2a7c3daPS6iBJxNs3FQrIG_kcvfvp5tnmEBkn-UDZm1zOn7A8R25QgRnPrmcyaGLYQz2_iSvST9kA53BewbFsvUv5zld8yvTCaXz6cAdCP6KwxI3gP9KcNDmbzxDqjIz71vMLnWPdsvTE3GsHO3goJ2mU2YPCEanMiqGr5P8rmvtZkacEzvFZ7sPLdWwX1Wei1ea1-i563ezEWQNuIYa7oM2izrUEalO2ScpUMuHmKyO1-jsUWBucf1ydbw0VX4PHwhsOa7Fc2Po-mGlb3OhOLAKcFWBi5a9FFiVAg7XzTCvFh9_A4-4RHC5CHhICKXBThOC4F56cWx_DpVRSpyjKkVI00RGY6gUuHih9rzSTZsITGbdHG0lo6jGQy9WsAlFNqvzywFmIU8qjKl9IaA5fDmCptL1Amf7b5i728IfphiX9y2UIHnXsA0IUMh69Eh5oZRN8m77Bxl5iuLW7q0lZCw_k4VJUSOVI5nlvM7wvQxhinJoP-oLoXIJoEqoBFwUKVwZ-e1LDW1qYIdDN3YDB2L_Fu2vOQl83MJ7wt6ngQJIFMRYOPA99RJ00Jv31WGnh3LhJyEOnX3V4hjROq8RHGaJ1ZfrbpKAtULQq8nLnYTxmEe9lrZiPS1HBekEJNvTzOj21ycXMRXskybI0Z0-obgP2rQKHLxiBTuyAxTtRDmkw01f-rSt1SxK7yl-DRTPvdkfWzKCpEkkicccYjtMbO154OoYQRFi-ZhjS51Hn8hdqJGQh658qENaHkwxLTb_CedANmIdoxLeHOsaT8P85jlILJ-fsGGV4tPm9gnuj52oQzNsNQjeIxx1cNzMYwSEEUhimXidb0TUKSvCuPR_LsJAUZhTuwbQB3jvHY8hTv1MJWEmyzcCoRfj5FiYr8S7BjY0zv-YMN0PfkPG6o_CKlcVsRBXV1mYgY04SdcsmFoFg85RmGAyeps-sa-nFDyibcPjATIj78FJ3kd5X2Z5Ff4Ztl3jqiykmZL-ESmEJv-uk1LdMdvTiIwGibNob4syuawS2jZ1zJ895SLQstSkorgAsdvLb74OJjBezuafoWBInWB3q7e5_90X0C4Z9Ju5LBzs7EEsdN3VYF15NHaHdShQY3fCPcyMwgEMV25jCJOxUGneUEfe-z9E1sc-kbr4c9C6Xlpl1XvrStd6Q950SaRX0PXeDxfKtsYEcLEHqYBpCnLqTwtSWiiWC-JM-kgo5MKDZYaNKsDfSPBdMb_5uO1kyHEqtA2fAU9bLNI8iEj0H2kDaMWjX8bbjedrOxDeX91833T6JzV-12iDolT2Y65XRWU9Cm0x67oDf6xlG3EvUKtpfnHkTa_jj6AAls1PQ-PiSbuwNb_EdiQ2D8xli6ipPPeSpHpmdVltVsfW6-AHMIHZE",
+                  "encrypted_payload": "BHhgWFbWEQkbUWH896g3NZX7VQbnfsRrrZn_gWT5D0omWC4Ms1zALvW7pcI71OmtDFPzohs_sxWA2RiHlqXvIImPS7wdknjj-wbMBIkNbXqjpoiNhwOQHzLwTp2VQfHISFlG-_88WWfZiky-DiMim29Azfyd7EAKBYj9Sa1jAM6X6E9zXPvaYo6EZgqU67uGJO4l97csQ_TLl4LAR1xdrLNMOn7Kol9pD8v7Up56La345abyfycxAWdAX0hOPJ2fpSaIR-NLD4gkXmRWb9jHutJU5_OAwzKhAjDqrJFM6ze16trexHtQEJBOwPofTS-dEogmlAQFMAh58fpOnwcsAWEoO08aPw1IGD7yyh40Y7ay8GcPZc-rfJTlw3MqDnRkpYf43mT8eR3ai_5PqfW1qlMYBmEWhVtJ11caEAezadUHbHJgxh9XRf7NbLtw5qsUulmaaLRyBnXnj8bE9DO1GDfrOVJ7oLHYl1QOsiR875tACtX2qWGoVtLyaHNsnIyUtySmWWnUR1omTFHq42ilKJs1JZGOY2eX03r3XNi5SOAZQkwL8ol8vC5prkXo-WmxP0_vJY3ZqhBdza8zvqtBys0AhQtcwxvnrMhWuc8iJAOfK52QIhjUM7n1LuFze7Hk64XpArWo4rTb6uRoqiqem_YNfVwToLUcd8JFl4jenrMY9bhhTje0tC7FhogfI67iKo-8WCgQKs9fgnx3qOuwcuQkRFy5U7Oj6kxqbRG1Rdod47nsufE5Zt8652xDioraVV0g9N88tnxRiDdmHyPgb6xC5cO6KCHa8OgqX5FEQhQAOPltVLdYRqfsoifVHt9KwFY9kfsFmUc2k5FOugC_eJ6QUOByGRO7fO9xnzSRTPlnzSVai3hNx5o3y4uiBFOvqhfM77d1qjq-qzAFdNz-lHd7sGyE1tnvkTWAE78cy1Th4y0ITYSjG5yBjO5G2ceyrxwxZ_8hTi8w6CT33j1ME4lsn2K8BbUrRjPMZojh25jwaWS2DmxfHw7bX_vuwL-WDAVLrPtotvCrFa5shX7wUkT-RdPPHos8Kyugz8og26abai0aJPpZBuya7TDFe0qzbnLVgLi-qebzIW8FUrUzWvg0OeFCoJJZ6XWgSsMK-1kJnhqoTYNnohMZJJJ9SgaOEi16yZdcluLZ_XjtLT9D6zKZAmZc677mNM8TvLEu33Dr0NHaLllnP2KbLpj53USs7rgNnk1BR57piE7KwfO0CoY_UFaQAEEwblV9ciaM7BOguHqixWkZFbYvSJz-QS-EnNso7TrN6oPYoist5JXvKAKMdeH6Iso2QW5msNEW2zf44s4vrqpauYbHdNQIvAx-x4Bw49IaTpk_JpVDFO5ckXyxRuT79MDqi61tBzI1iCsplsppdoG7l_GfWOGfRtAjdBho4tZPrhxAxtiEfyosyeuPFgGIbjoxIz_7BDgx0buH6SNBKcjnlTEDEkGiMvAC4K-YKyg_SNIND7dUa4ZV2n4CWHFWhkVmDAgTFr9cb0z86RzmbdEezydEJtrOsu7hZlOnl7ZEDuBocJ2t8LZi2x8bOmyFkQpQbINFKnwEzNuvwIBlL7iTxNVXufZ18QwV_AZtvaayhFeyuC34W61Hx8szjQwlA_LW4ftjW59X5qm4TEo0mesfi2bOn_qDYBLy6Hr_PXhAsmPLlC1BBj4iNwjdi_7XjoctO0ZtfCsOf5hwBO7fWmc1IkY6AOgY0MMlGx0X8CIYqcGRv-ZYm7gfFdnA-1KBmpv9ZnNRS3NRbLdmOpsglCuomab4GsHwWzhVKWmkVuAtUEIouiE0sO0Z5-vjZ8to5UPNXPXzjqaR9ZWTZf1Zld5vgsj44xrI3JNGZzgxTqLQ_774ctPLzM3n21Zb8hiiXQ7xwjj4Q7uNVSiU8I4f49dLgDvGG7IXw2txQZmTndbWFuiOgcD5zX_SNul6jMYzc6Ub72t16BDhMSU4LnTdDyKuntcIUDA",
                   "self_encrypted_payload": null,
                   "key_gen": 0
                 }
@@ -223,6 +223,8 @@
             "encryption_version": "sender-key-v1",
             "epoch": null,
             "text": null,
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": {

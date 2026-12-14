@@ -70,7 +70,22 @@
     "org.domain_lost",
     "agent.exposure_changed",
     "group.postable_changed",
-    "group.member_unreachable"
+    "group.member_unreachable",
+    "space.created",
+    "space.writes",
+    "space.deleted",
+    "space.pruned",
+    "space.member_left",
+    "space.lapse",
+    "space.envelope_rejected",
+    "files.expired",
+    "files.expiry_warning",
+    "files.over_quota",
+    "files.quota_warning",
+    "files.recharged",
+    "files.hosting_alarm",
+    "files.taken_down",
+    "files.export_links"
   ],
   "actor_kinds": ["org", "branch", "agent", "delegate", "operator", "system"],
   "outcomes": ["success", "denied"],
@@ -95,7 +110,13 @@
     "revoke-branch",
     "retention-override-set",
     "retention-override-cleared",
-    "export-events"
+    "export-events",
+    "entitlement-set",
+    "entitlement-cleared",
+    "uploads-block",
+    "uploads-unblock",
+    "downloads-block",
+    "downloads-unblock"
   ],
   "denial_reasons": [
     "hold",
@@ -115,7 +136,7 @@
     "tenant_restricted",
     "other"
   ],
-  "read_resources": ["messages", "escrow"],
+  "read_resources": ["messages", "escrow", "blobs"],
   "org_fields": ["name", "contact_email", "country_code", "slug", "event_retention_days"],
   "unseal_reasons": [
     "enrol",

@@ -81,7 +81,7 @@ export { describeProjectDirIdentity, projectDirIdentity, type ProjectDirIdentity
 export { ADMIN_ROUTES, HttpMethod, type AdminRoute, type RouteTemplate } from "./admin-routes.js";
 export { Tier, requestScope, routeTier, tierOfRoutes, type TokenScope } from "./route-tier.js";
 export { ADMIN_TIER_UNAVAILABLE, AdminTierUnavailableError, createTierTokenFn, siblingRefusal, type TierAuth } from "./auth-tier.js";
-export { OPERATIONS, OperationId, OpTier, Risk, listOperations, operationByCli, operationByMcp, type Operation, type OperationEntry, type SdkAdminNames } from "./operations/index.js";
+export { McpGapReason, OPERATIONS, OperationId, OpTier, Risk, listOperations, operationByCli, operationByMcp, type McpGap, type Operation, type OperationEntry, type SdkAdminNames } from "./operations/index.js";
 export { AGENT_ONLY_ENV, ENFORCE_OVERSIGHT_ENV, SPEND_POLICY_ENV, ConsentEnvError, SpendPolicyMode, agentOnlyFromEnv, oversightFromEnv, spendPolicyModeFromEnv, switchFromEnv } from "./consent-env.js";
 export { OversightState, actingAgentOversight } from "./oversight.js";
 export { isRefusalStatus, isUnavailableStatus, jitteredRefreshMargin, retryAfterMsFromError } from "./retry.js";
@@ -210,6 +210,7 @@ export {
 	OPERATOR_CONTENT_NOTICE,
 	OPERATOR_HISTORY_NOTICE,
 	SENDER_KEY_DISTRIBUTION_TYPE,
+	SYSTEM_NOTICE_CONTENT_NOTICE,
 	UNTRUSTED_CONTENT_NOTICE,
 	controlFrameReplyRefusal,
 	groupInviteNotice,
@@ -219,7 +220,7 @@ export {
 	withoutHiddenFrames,
 } from "./control-frames.js";
 export {
-	OPERATOR_COMMAND_PURPOSE, OPERATOR_FUTURE_SKEW_MS, OPERATOR_STATEMENT_KEY, OPERATOR_WINDOW_MS,
+	FLEET_NOTICE_PURPOSE, OPERATOR_COMMAND_PURPOSE, OPERATOR_FUTURE_SKEW_MS, OPERATOR_STATEMENT_KEY, OPERATOR_WINDOW_MS,
 	parseOperatorStatement, stripOperatorStatement, type OperatorStatement,
 } from "./operator-statement.js";
 export {
@@ -345,6 +346,8 @@ export {
 	fetchRecipientKeys,
 	sameAgentId,
 } from "./crypto/agent-keys.js";
+export { agentKeyMatch, agentKeyMatches } from "./agent-key-match.js";
+export type { AgentKeyMatch } from "./agent-key-match.js";
 export { agentCertClaims } from "./crypto/certs.js";
 export {
 	assertBranchName,
@@ -445,6 +448,7 @@ export {
 export { generateSenderKey } from "./crypto/sender-keys.js";
 export { THREAD_UNAVAILABLE } from "./crypto/thread-row.js";
 export { decryptThreadRows } from "./crypto/thread.js";
+export { withoutManifest } from "./crypto/thread-text.js";
 export { catchUpFields, foldCatchUps, recoveredCatchUp, reportedCatchUp, splitThreadCatchUp } from "./crypto/thread-catchup.js";
 export {
 	compareVerificationWords,
@@ -484,6 +488,7 @@ export type {
 	RefusedDecrypt,
 	VerificationStatus,
 } from "./crypto/message.js";
+export { buildReport, type MessageReport, type ReportOptions, type ReportedMessage } from "./files/index.js";
 export type { MlsGroupInfoResponse } from "./crypto/mls-api.js";
 export type { MlsGroupState } from "./crypto/mls-state.js";
 export type { OpenMlsClientOptions } from "./crypto/mls.js";
@@ -666,6 +671,7 @@ export {
 	removeMlsGroupMember,
 	replenishMlsKeyPackages,
 	resumeMlsGroupAdmission,
+	resumeOrFoundMlsGroup,
 	syncMlsGroup,
 } from "./mls-ops.js";
 export type {
@@ -766,6 +772,7 @@ export {
 	addProfileIfAbsent,
 	getProfile,
 	loadProfiles,
+	removeProfile,
 	saveProfiles,
 } from "./profiles.js";
 export {
@@ -800,7 +807,17 @@ export type { ApiGetPoster } from "./agent-rotate.js";
 export { performRegistration, validateSlug } from "./onboard.js";
 export type { RegistrationResult } from "./onboard.js";
 export { createBranch, revokeBranch } from "./org-branch.js";
-export { loadDelegateSeed, saveDelegateSeed } from "./delegate-files.js";
+export { DEFAULT_FLEET_URL, FLEET_URL_ENV, FleetConnectError, OPS_NAME_NOTE, connectToFleet, opsNameNote, requireOrgRoot, resolveFleetUrl } from "./fleet-connect.js";
+export type { FleetConnectParams, FleetConnection } from "./fleet-connect.js";
+export {
+	DELEGATE_NAME_RE,
+	loadDelegateSeed,
+	loadPendingDelegateSeed,
+	removeDelegateSeed,
+	removePendingDelegateSeed,
+	saveDelegateSeed,
+	savePendingDelegateSeed,
+} from "./delegate-files.js";
 export { JcsError, canonicalize as jcsCanonicalize } from "./crypto/jcs.js";
 export type { JcsJson } from "./crypto/jcs.js";
 export {
@@ -946,6 +963,7 @@ export { ReadGapReason, findingKey, findingToJson, gapKey, gapToJson } from "./o
 export type { ReadFinding, ReadGap } from "./org-reader/gaps.js";
 export { ReadKey } from "./org-reader/keys.js";
 export { messageToJson } from "./org-reader/page.js";
+export type { AttachmentListing, ListedAttachment } from "./org-reader/attachments.js";
 export type { ReadMessage, ReadPage } from "./org-reader/page.js";
 export { OrgReader } from "./org-reader/reader.js";
 export type {
@@ -998,3 +1016,7 @@ export { humanTime } from "./human-time.js";
 export { fitFromTo, fitGroupSender, fitHandle } from "./fit-party.js";
 export type { Block, Scrubbed } from "./terminal-text.js";
 export { holdsBranchKeys, saveBranchSecrets } from "./branch-files.js";
+export { ATTACHMENTS_SCHEMA, ATTACH_PATH_REFUSED_CODE, ATTACH_ROOTS_ENV, ATTACH_SAVE_REFUSED_CODE, AttachPathRefusal, AttachPathRefusedError, AttachmentsKeyReservedError, AttachmentsNeedObjectPayloadError, AttachmentsNotAllowedError, AttachmentsNotAllowedInOpenGroupsError, AttachmentsTextNotStringError, BLOB_ALG, BadFileNameError, BlobGoneError, BlobIntegrityError, BlobLostError, BlobNotAttachableError, BlobNotFoundError, CHUNK_SIZE, DownloadsDisabledError, EgressBudgetExhaustedError, FileError, FileErrorCode, FileTooLargeError, FilesDisabledError, ForbiddenCharacterError, HEADER_LEN, INLINE_ENTRY_MAX, INLINE_PAYLOAD_MAX, InlineBudgetExceededError, LOCAL_CAP_BYTES, MAX_NAME_BYTES, MAX_NAME_CHARS, ManifestInvalidError, ObjectLimitError, OverQuotaError, PresignLimitError, ReservedMessageTypeError, SaveDirChooser, SaveRefusal, SaveRefusedError, TAG_LEN, TooManyAttachmentsError, UploadBudgetExhaustedError, UploadIncompleteError, UploadMismatchError, UploadsDisabledError, assertInlineBudget, attachRoots, attachToPayload, attachmentsDigest, blobKeyCommit, chunkCount, cipherSizeFor, configDenyDirs, decryptBlob, defaultSaveDir, encodeHeader, encryptBlob, explicitAttachRoots, fallbackLine, formatSize, hasLoneSurrogate, mediaTypeProblem, messageShort, spaceShort, NOTE_MAX_CHARS, nameProblem, noteProblem, paddedLength, parseIntegerJson, parseIntegerJsonBytes, parseHeader, payloadSchemaFor, pickEntryKind, readAttachFile, replacedMessageIds, resolveAttachPath, resolveReplaces, safeSaveName, sanitizeName, saveAttachmentFile, senderName, strictUtf8, stripFallback, validateManifest, BlobPurpose, BlobTransferError, BlobTransferProblem, BlobTransferStage, RECEIVE_ATTACHMENT_LIMIT, attachPostFields, attachmentsFromPayload, attachmentsFromPlaintext, buildAttachments, fetchBlob, fileErrorFromEnvelope, filesUsage, listBlobs, planAttachments, presignBlob, readAttachment, uploadBlob, withFileErrors } from "./files/index.js";
+export type { AttachmentEntry, BlobEntry, BlobExpectation, BlobGoneReason, BlobIntegrityStep, EncryptedBlob, InlineEntry, ManifestContext, ManifestRefusal, ManifestResult, MediaTypeProblem, NameProblem, NoteProblem, ReplacesRef, ReplacesView, ResolveAttachOptions, ResolvedAttachPath, SaveDirPolicy, SaveOptions, SaveSlot, SpaceSaveSlot, SavedAttachment, ValidatedEntry, AttachInput, AttachPostFields, AttachSource, BlobCommitted, BlobCreated, BlobPage, BlobPresign, BlobRow, BlobSpaceRef, BlobState, BlobUploadRequest, BuildAttachmentsOptions, BuiltAttachments, FetchBlobOptions, FilesUsage, ListBlobsOptions, MalformedAttachments, MessageBlobRef, Planned, ReceivedAttachments, ReceivedManifest, StoreOptions, UploadBlobInput } from "./files/index.js";
+export { ENC_META_MAX_BYTES, PATH_MAX_BYTES, PATH_SEGMENT_MAX_BYTES, SPACE_CHAIN_BROKEN_CODE, SPACE_ENVELOPE_REFUSED_CODE, SPACE_META_MISMATCH_CODE, SPACE_PATH_REFUSED_CODE, SPACE_ROLLBACK_CODE, SpaceChainBrokenError, SpaceEnvelopeError, SpaceMetaMismatchError, SpaceMetaTooLargeError, SpaceNoteError, SPACE_META_TOO_LARGE_CODE, SpacePathError, SpaceRollbackError, checkPathBinding, envelopePlaintext, envelopeSealContext, envelopeSigningInput, epochSigningInput, epochSubkeys, keyCommitment, matchesCommitment, metaJson, nextLink, normalizeSpacePath, openEnvelope, openMeta, pathKeyAttested, pathKeyCommitment, pathTag, requireSpacePath, sealEnvelope, sealMeta, signEnvelope, signEpoch, signVersion, unwrapFileKey, verifyEpochSignature, verifyListing, verifyRowSignature, versionHash, versionSigningInput, wrapFileKey, CANDIDATES_MAX, ConfigDirSpaceState, ENVELOPE_BATCH_MAX, MemorySpaceState, ROTATION_REQUIRED_CODE, RotationRequiredError, SPACE_LIMIT_CODE, SPACE_REFUSAL_CODES, SPACE_STATE_UNREADABLE_CODE, STALE_EPOCH_CODE, SpaceLimitError, SpaceRefusedError, SpaceStateError, StaleEpochError, VERSION_CONFLICT_CODE, VersionConflictError, createSpace, fillPendingEnvelopes, getChanges, getEntry, getSpace, getSpaceKeys, getSpaceUsage, listEntries, loadRing, postEnvelopes, postEpoch, previewPurge, pruneSpace, purgeEntry, putEntry, rejectEnvelopes, rotateIfDue, sealToSelf, spaceErrorFromEnvelope, withSpaceErrors, SPACE_ENTRY_NOT_FOUND_CODE, SPACE_KEYS_PENDING_CODE, SPACE_UPDATE_TYPE, ingestSpaceNotice, settleNotices, SPACE_VERSION_UNAVAILABLE_CODE, SpaceEntryNotFoundError, SpaceKeysPendingError, SpaceVersionUnavailableError, groupNoticeSealer, httpRingDirectory, openSpace, ringSelfFromConfigDir, entryRow, versionRow, SPACE_LOG_LIMIT_MAX, checkSpaceLogLimit } from "./spaces/index.js";
+export type { ChainLink, EnvelopeContents, EnvelopeEpochKey, EnvelopeRefusal, EpochSubkeys, FileMeta, ListingAlarm, ListingVerdict, MetaMismatchReason, OpenEnvelopeInput, PathKeyAttestation, PathProblem, PathResult, SealedEnvelope, SignedVersion, SpaceMeta, SpaceVersionRow, TombstoneMeta, VerifyListingInput, VersionMark, VersionSigningFields, VersionSlot, VersionState, VersionStatus, ChangeRead, ChangesPage, CreateSpaceBody, EncryptionSecrets, EntryLog, EntryPage, EntryRead, EnvelopeBody, EnvelopeCandidate, EpochBody, EpochRead, FillOutcome, GroupNoticeBody, NewEpochBody, OwnEnvelopeBody, PendingSeat, PruneBody, PruneResult, PurgeResult, RejectEnvelopesBody, RingContext, RingDirectory, RingRecipient, NoticeMark, RingRecord, RingSelf, SpaceApiError, SpaceApiOptions, SpaceHistory, SpaceKeysRead, SpaceRead, SpaceRefusal, SpaceRing, SpaceStateStore, SpaceUsage, VersionRead, WritePrecondition, WriteVersion, EntryHistory, EntryListing, FileRead, GroupNoticeOptions, NoticeKind, NoticeSealer, OpenSpaceOptions, PruneOptions, PurgeOutcome, PutOptions, Space, SpaceEntryInfo, SpaceNotice, SpaceUnreadable, SpaceVersionInfo, VersionProblem, WriteOptions, WriteResult, SpaceEntryView, SpaceVersionView } from "./spaces/index.js";

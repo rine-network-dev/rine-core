@@ -152,6 +152,7 @@ export async function openDirect(
 	return readMessage(row, {
 		text: verdict.text,
 		verification: verdict.verification,
+		attachments: verdict.attachments,
 		equivocation: new Set(copies.map(bytesToHex)).size > 1,
 	});
 }

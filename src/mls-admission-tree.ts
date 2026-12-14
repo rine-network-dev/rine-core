@@ -1,8 +1,7 @@
 import type { MlsGroup } from "@rine-network/mls";
 import { ascii } from "./crypto/bytes.js";
-import { BATCH_KEYS_MAX_IDS, verifyBatchKeys } from "./crypto/batch-keys.js";
+import { fetchBatchKeys, verifyBatchKeys } from "./crypto/batch-keys.js";
 import type { VerifiedAgentKeys } from "./crypto/key-chain.js";
-import type { BatchKeysResponse } from "./api-types.js";
 import { fetchGroupMembers } from "./group-members.js";
 import type { HttpClient } from "./http.js";
 import {
@@ -46,19 +45,10 @@ export async function fetchVerifiedBatchKeys(
 	agentIds: string[],
 	extraHeaders?: Record<string, string>,
 ): Promise<Map<string, VerifiedAgentKeys>> {
-	const verified = new Map<string, VerifiedAgentKeys>();
-	for (let i = 0; i < agentIds.length; i += BATCH_KEYS_MAX_IDS) {
-		const chunk = agentIds.slice(i, i + BATCH_KEYS_MAX_IDS);
-		const batch = (await client.get(
-			"/agents/keys",
-			{ ids: chunk.join(",") },
-			extraHeaders,
-		)) as BatchKeysResponse;
-		for (const [agentId, keys] of verifyBatchKeys(client, batch.keys)) {
-			verified.set(agentId, keys);
-		}
-	}
-	return verified;
+	return verifyBatchKeys(
+		client,
+		await fetchBatchKeys(client, agentIds, extraHeaders),
+	);
 }
 
 /**
@@ -71,7 +61,7 @@ export async function fetchVerifiedBatchKeys(
  * revoked or gone, and both answers arrive properly named a step later, from
  * the claim (`no_key_package`) or from the commit (`rejected_by_server`).
  *
- * Chunked at {@link BATCH_KEYS_MAX_IDS}, the id cap `GET /agents/keys`
+ * Chunked at `BATCH_KEYS_MAX_IDS`, the id cap `GET /agents/keys`
  * enforces. An unchunked read is the live defect this chunking closes on the
  * sender-key side, where one 201-recipient call throws out of a send with
  * nothing distributed at all.

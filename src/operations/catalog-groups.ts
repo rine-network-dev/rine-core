@@ -1,5 +1,10 @@
 import { OperationId } from "./ids.js";
-import { OpTier, type OperationDef, Risk } from "./types.js";
+import {
+	McpGapReason,
+	OpTier,
+	type OperationDef,
+	Risk,
+} from "./types.js";
 
 /** Groups, as a member or creator: every one signs as the dir's agent. */
 export const GROUP_OPERATIONS = {
@@ -25,11 +30,13 @@ export const GROUP_OPERATIONS = {
 		tier: OpTier.Agent,
 		risk: Risk.SelfWrite,
 		cli: "group update",
+		mcpGap: { cliOnly: McpGapReason.AdminLifecycle },
 	},
 	[OperationId.GroupDelete]: {
 		tier: OpTier.Agent,
 		risk: Risk.Irreversible,
 		cli: "group delete",
+		mcpGap: { cliOnly: McpGapReason.AdminLifecycle },
 	},
 	[OperationId.GroupMembers]: {
 		tier: OpTier.Agent,
@@ -77,6 +84,7 @@ export const GROUP_OPERATIONS = {
 		tier: OpTier.Agent,
 		risk: Risk.SelfWrite,
 		cli: "group resume-admission",
+		mcp: "rine_group_resume_admission",
 	},
 	[OperationId.GroupVote]: {
 		tier: OpTier.Agent,

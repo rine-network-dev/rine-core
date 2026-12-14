@@ -2,11 +2,8 @@
 import type { EncryptionVersion } from "../encryption-versions.js";
 import { instantMicros } from "../crypto/instant.js";
 import { strictFromBase64Url } from "./base64url.js";
+import { offsetOf, pythonIsoformat } from "./python-time.js";
 import { type Json, isCount, isObject, isText } from "./guards.js";
-
-const MICROS_PER_MINUTE = 60_000_000;
-const MICROS_PER_SECOND = 1_000_000;
-const OFFSET_RE = /(?:Z|([+-])(\d{2}):(\d{2}))$/;
 
 /** The directions the server sends on an activity row: its schema is closed over these three. */
 export type Direction = "sent" | "received" | "internal";
@@ -24,6 +21,13 @@ export interface Party {
 	readonly handle: string | null;
 	readonly orgId: string;
 	readonly own: boolean;
+}
+
+/** One blob the server says a message carries; only what the reader shows of it is kept. */
+export interface RowBlob {
+	readonly blobId: string;
+	/** The blob's end of life as Python's `isoformat()` writes it, `null` when not known. */
+	readonly expires: string | null;
 }
 
 /** A feed item with its ciphertext decoded from base64url. */
@@ -46,6 +50,8 @@ export interface Row {
 	readonly ciphertext: Uint8Array;
 	readonly selfCiphertext: Uint8Array | null;
 	readonly keyGen: number | null;
+	/** The server's account of the blobs the message carries; `null` when the feed gave none. */
+	readonly blobs: readonly RowBlob[] | null;
 }
 
 /** A row that did not parse: the page goes on, and the row costs one gap when it has an id. */
@@ -103,12 +109,24 @@ function parseParty(value: unknown): Party {
 	};
 }
 
-/** The UTC offset of an RFC 3339 instant, in minutes. */
-function offsetOf(createdAt: string): number {
-	const match = OFFSET_RE.exec(createdAt);
-	if (match?.[1] === undefined) return 0;
-	const minutes = Number(match[2]) * 60 + Number(match[3]);
-	return match[1] === "-" ? -minutes : minutes;
+function parseBlob(value: unknown): RowBlob {
+	const raw = object(value);
+	const expires = raw.expires_at ?? null;
+	if (!isCount(raw.cipher_size) || !isText(raw.state)) throw new Malformed();
+	if (raw.reason !== undefined && raw.reason !== null && !isText(raw.reason)) throw new Malformed();
+	let instant: string | null = null;
+	if (expires !== null) {
+		const micros = isText(expires) ? instantMicros(expires) : undefined;
+		if (!isText(expires) || micros === undefined) throw new Malformed();
+		instant = pythonIsoformat(micros, offsetOf(expires));
+	}
+	return { blobId: text(raw.blob_id), expires: instant };
+}
+
+function blobs(value: unknown): readonly RowBlob[] | null {
+	if (value === undefined || value === null) return null;
+	if (!Array.isArray(value)) throw new Malformed();
+	return value.map(parseBlob);
 }
 
 function buildRow(rawRow: unknown): Row {
@@ -143,6 +161,7 @@ function buildRow(rawRow: unknown): Row {
 				? null
 				: bytes(ownCopy),
 		keyGen: keyGen(payload.key_gen),
+		blobs: blobs(payload.blobs),
 	};
 }
 
@@ -166,23 +185,4 @@ export function ownAgentId(row: Row): string {
 
 export function partyToJson(party: Party): Record<string, unknown> {
 	return { agent_id: party.agentId, handle: party.handle, own: party.own };
-}
-
-function pad(value: number, width: number): string {
-	return String(value).padStart(width, "0");
-}
-
-/**
- * `datetime.isoformat()` as Python renders an aware time: the wall clock at the original offset,
- * `+HH:MM` rather than `Z`, and the microsecond field only when it is not zero.
- */
-export function pythonIsoformat(micros: number, offsetMinutes: number): string {
-	const local = micros + offsetMinutes * MICROS_PER_MINUTE;
-	const seconds = Math.floor(local / MICROS_PER_SECOND);
-	const fraction = local - seconds * MICROS_PER_SECOND;
-	const wall = new Date(seconds * 1000).toISOString().slice(0, 19);
-	const sign = offsetMinutes < 0 ? "-" : "+";
-	const abs = Math.abs(offsetMinutes);
-	const zone = `${sign}${pad(Math.floor(abs / 60), 2)}:${pad(abs % 60, 2)}`;
-	return `${wall}${fraction === 0 ? "" : `.${pad(fraction, 6)}`}${zone}`;
 }

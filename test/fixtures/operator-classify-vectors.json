@@ -1,0 +1,881 @@
+{
+  "note": "Hand-written classifier decision vectors. Replayed by rine-core/test/operator-classify-golden.test.ts and rine-sdk/tests/contract/test_operator_classify_golden.py; neither stack regenerates it. The classifier takes a decrypt result, so no crypto is needed: each step is a row as opened (verified, verifying_key as unpadded base64url or null, plaintext) and a case replays its steps in order against a fresh ledger in a fresh config dir. A step's type is only passed to the shown-row entry point, which never reads it for class except to treat a group invite or key-material frame as a control frame. context_only is the server value or null; renders_text says whether the call hands the text to a model. Every case runs at its now.",
+  "cases": [
+    {
+      "name": "unsigned fleet payload",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\"}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "no_statement"
+          }
+        }
+      ]
+    },
+    {
+      "name": "operator command is unchanged",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"operator.command\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "operator",
+            "reason": "new"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice signed by a key that is not the pin",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "wrong_key"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice with no verifying key",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": null,
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "wrong_key"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice from a sender that is not the seat",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "c3d4e5f6-a7b8-9012-cdef-123456789013",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "wrong_sender"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice that did not verify",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": false,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "not_verified"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice over a non-direct envelope",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "sender-key-v1",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "not_direct"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice replayed on another row",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-r\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        },
+        {
+          "row_id": "row-2",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-2",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-r\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "replay"
+          }
+        }
+      ]
+    },
+    {
+      "name": "valid notice",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        }
+      ]
+    },
+    {
+      "name": "valid notice on a dm typed row: the type is not read",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.dm",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        }
+      ]
+    },
+    {
+      "name": "valid notice on a task_request typed row",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.task_request",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown purpose fleet.notices",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notices\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "wrong_purpose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown purpose operator.invite",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"operator.invite\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "wrong_purpose"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice addressed to another agent",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"c3d4e5f6-a7b8-9012-cdef-123456789013\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "wrong_recipient"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice more than five minutes ahead",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T12:06:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "future"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice four minutes ahead",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T12:04:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice 23 hours old",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-30T13:00:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        }
+      ]
+    },
+    {
+      "name": "notice older than the window is system_notice expired",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-30T11:00:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "expired"
+          }
+        }
+      ]
+    },
+    {
+      "name": "operator command older than the window is still operator_history",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"operator.command\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-30T11:00:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "operator_history",
+            "reason": "expired"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no pin",
+      "pin": null,
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "no_pin"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nonce spent as a command then as a notice on another row",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"operator.command\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-x\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "operator",
+            "reason": "new"
+          }
+        },
+        {
+          "row_id": "row-2",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-2",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-x\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "replay"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nonce spent as a notice then as a command on another row",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-y\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        },
+        {
+          "row_id": "row-2",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-2",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"operator.command\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-y\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "replay"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the same notice shown again after it was rendered",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-z\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        },
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-z\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "already_rendered"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the same notice redelivered before it was rendered",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-w\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": false,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        },
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-w\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "redelivered"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a notice row whose ciphertext changed",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-s\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "new"
+          }
+        },
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-other",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-s\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "substituted"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a held notice is context",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": "sender_held",
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "context_only"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a held notice older than the window is context not expired",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-30T11:00:00Z\"}}",
+          "context_only": "sender_held",
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "system_notice",
+            "reason": "context_only"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fleet_notice and sender_class in the payload are never read for class",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"x\",\"fleet_notice\":\"hosting_granted\",\"sender_class\":\"system_notice\"}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.status_update",
+          "expected": {
+            "class": "other",
+            "reason": "no_statement"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a notice typed as a group invite is a control frame",
+      "pin": {
+        "agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "signing_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "self_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "now": "2026-10-31T12:00:00Z",
+      "steps": [
+        {
+          "row_id": "row-1",
+          "from_agent_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "encryption_version": "hpke-hybrid-v2",
+          "encrypted_payload": "ct-1",
+          "verified": true,
+          "verifying_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "plaintext": "{\"text\":\"Hosting is approved.\",\"fleet_notice\":\"hosting_granted\",\"rine.operator\":{\"v\":1,\"purpose\":\"fleet.notice\",\"agent\":\"b2c3d4e5-f6a7-8901-bcde-f12345678901\",\"nonce\":\"n-1\",\"issued_at\":\"2026-10-31T11:59:00Z\"}}",
+          "context_only": null,
+          "renders_text": true,
+          "type": "rine.v1.group_invite",
+          "expected": {
+            "class": "other",
+            "reason": "control_frame"
+          }
+        }
+      ]
+    }
+  ]
+}

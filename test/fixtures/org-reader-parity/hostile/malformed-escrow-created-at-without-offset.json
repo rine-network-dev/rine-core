@@ -163,6 +163,8 @@
             "encryption_version": "mls-v1",
             "epoch": 5,
             "text": "{\"text\":\"org-reader-874177 a3 after the removal\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null

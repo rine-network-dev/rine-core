@@ -72,6 +72,7 @@ const REPAIRS: UnfoundedGroupRepair[] = [
 	"cli-resume-admission",
 	"sdk-resume-admission",
 	"tool-group-reclaim",
+	"tool-group-resume-admission",
 	"none",
 ];
 
@@ -162,7 +163,7 @@ describe("the Python twin — the founding verb, spelled once per surface", () =
 	// `rine group resume-admission`, would send a caller to a verb that does not
 	// exist — and both tables would carry the mistake identically, so neither
 	// table's own test could see it.
-	it("names the same four repair words, in the same order", () => {
+	it("names the same five repair words, in the same order", () => {
 		expect([...PY_VERBS.keys()]).toEqual(REPAIRS);
 	});
 

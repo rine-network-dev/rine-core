@@ -21,6 +21,46 @@ export const Risk = {
 } as const;
 export type Risk = (typeof Risk)[keyof typeof Risk];
 
+/**
+ * Why an agent-tier operation has no MCP tool. Every reason but the last
+ * two is an act a prompt-injected turn must not be able to perform.
+ */
+export const McpGapReason = {
+	/** Registers a URL the server pushes the agent's deliveries to: a one-time host setup act. */
+	HostSetup: "host-setup",
+	/** Mints a key that controls funds; a human funds the wallet anyway. */
+	Money: "money",
+	/** A model that can read its spend ceiling can plan payments up to it. */
+	SpendPolicy: "spend-policy",
+	/** Re-seats every MLS group and changes the words every peer sees: a deliberate human act. */
+	KeyRotation: "key-rotation",
+	/** Writes the agent's public face: its card, price, accepted types, A2A reach or listing. */
+	PublicFace: "public-face",
+	/** The words must arrive by a channel the attacker does not control; a message is not one. */
+	OutOfBandVerification: "out-of-band-verification",
+	/** Hands the operator every file key of a message: giving up E2EE is a human decision. */
+	E2eeDisclosure: "e2ee-disclosure",
+	/** Changes which identity a directory speaks as. */
+	IdentitySwitch: "identity-switch",
+	/** Shows other local identities, deletes credentials, or mints a bearer URL. */
+	LocalCredentials: "local-credentials",
+	/** Runs a process that does not return within a tool call. */
+	NotToolShaped: "not-tool-shaped",
+	/** Group update and delete stay off every agent surface. */
+	AdminLifecycle: "admin-lifecycle",
+	/** Describes the CLI; an MCP host already lists its own tools. */
+	DescribesCli: "describes-cli",
+} as const;
+export type McpGapReason = (typeof McpGapReason)[keyof typeof McpGapReason];
+
+/**
+ * An agent-tier operation with no `mcp` tool of its own: either existing tools
+ * already answer it, or it stays CLI-only for a recorded reason.
+ */
+export type McpGap =
+	| { coveredBy: readonly string[] }
+	| { cliOnly: McpGapReason };
+
 /** The SDK method names an admin operation has under `client.admin`, in each language. */
 export interface SdkAdminNames {
 	ts: string;
@@ -37,6 +77,8 @@ interface OperationFields {
 	/** Other command paths that run the same operation (`message send` for `send`). */
 	cliAliases?: readonly string[];
 	sdkAdmin?: SdkAdminNames;
+	/** Why an agent-tier operation has no `mcp` tool; set exactly when `mcp` is not. */
+	mcpGap?: McpGap;
 }
 
 /**

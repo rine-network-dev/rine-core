@@ -109,8 +109,8 @@ describe("the reader replayed over the recorded hostile corpus", () => {
 	const ordinary = hostile.filter((recorded) => !(recorded.name in DIVERGENT) && !branchScoped(recorded));
 
 	it("covers_every_recorded_case", () => {
-		expect(hostile.length).toBe(122);
-		expect(ordinary.length + Object.keys(DIVERGENT).length + hostile.filter(branchScoped).length).toBe(122);
+		expect(hostile.length).toBe(160);
+		expect(ordinary.length + Object.keys(DIVERGENT).length + hostile.filter(branchScoped).length).toBe(160);
 	});
 
 	for (const recorded of ordinary) {

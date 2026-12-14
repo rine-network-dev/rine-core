@@ -2,12 +2,13 @@ import { createCipheriv, createDecipheriv } from "node:crypto";
 import { x25519 } from "@noble/curves/ed25519.js";
 import { sha3_256 } from "@noble/hashes/sha3.js";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
-import { ascii, concat, u64be } from "./bytes.js";
-import { assertBranchName, canonicalUuid } from "./derive.js";
+import { ascii, concat } from "./bytes.js";
+import { type SealContext, VERSION_HYBRID_V2, sealContextAad } from "./seal-context.js";
+
+export { type SealContext, VERSION_HYBRID_V2, sealContextAad };
 
 // Post-quantum hybrid HPKE (hpke-hybrid-v2): X25519 + ML-KEM-768 combined with SHA3-256.
 // Wire layout: 0x04 | x25519_enc(32) | mlkem_ciphertext(1088) | aead_ciphertext
-export const VERSION_HYBRID_V2 = 0x04;
 /** The `encryption_version` string a 1:1 message carries on the wire. */
 export const ENCRYPTION_VERSION_HYBRID_V2 = "hpke-hybrid-v2";
 export const MLKEM_CT_SIZE = 1088;
@@ -15,72 +16,12 @@ export const MLKEM_CT_SIZE = 1088;
 const EPH_PK_SIZE = 32;
 const TAG_SIZE = 16;
 const MIN_WIRE = 1 + EPH_PK_SIZE + MLKEM_CT_SIZE + TAG_SIZE;
-const FP_SIZE = 16;
 
 // The derived AEAD key is single-use (fresh ephemeral X25519 + ML-KEM encapsulation
 // randomness per message), so a constant zero nonce is safe and keeps the wire layout
 // free of a nonce field.
 const GCM_NONCE = new Uint8Array(12);
-const SEP = new Uint8Array(1);
 const VERSION_BYTE = Uint8Array.of(VERSION_HYBRID_V2);
-
-export type SealContext =
-	| { kind: "AgentMessage"; recipientAgentId: string }
-	| { kind: "BranchBundle"; orgId: string; branch: string }
-	| {
-			kind: "MlsEscrow";
-			orgId: string;
-			branch: string;
-			groupId: string;
-			epoch: number;
-			uploaderAgentId: string;
-			fp: Uint8Array;
-	  };
-
-/** Domain-separated AAD binding a seal to its context. */
-export function sealContextAad(ctx: SealContext): Uint8Array {
-	if (ctx.kind === "AgentMessage") {
-		return concat(
-			VERSION_BYTE,
-			ascii(canonicalUuid(ctx.recipientAgentId, "recipient agent id")),
-		);
-	}
-	if (ctx.kind === "BranchBundle") {
-		return concat(
-			VERSION_BYTE,
-			ascii("rine.v1.branch-bundle"),
-			SEP,
-			ascii(canonicalUuid(ctx.orgId, "org id")),
-			SEP,
-			ascii(assertBranchName(ctx.branch)),
-		);
-	}
-	if (ctx.kind === "MlsEscrow") {
-		if (!Number.isSafeInteger(ctx.epoch) || ctx.epoch < 0) {
-			throw new Error("seal: epoch must be a non-negative safe integer");
-		}
-		if (ctx.fp.length !== FP_SIZE) {
-			throw new Error(`seal: fingerprint must be ${FP_SIZE} bytes`);
-		}
-		return concat(
-			VERSION_BYTE,
-			ascii("rine.v1.mls-escrow"),
-			SEP,
-			ascii(canonicalUuid(ctx.orgId, "org id")),
-			SEP,
-			ascii(assertBranchName(ctx.branch)),
-			SEP,
-			ascii(canonicalUuid(ctx.groupId, "group id")),
-			SEP,
-			u64be(ctx.epoch),
-			SEP,
-			ascii(canonicalUuid(ctx.uploaderAgentId, "uploader agent id")),
-			SEP,
-			ctx.fp,
-		);
-	}
-	throw new Error(`seal: unknown context kind: ${(ctx as { kind: string }).kind}`);
-}
 
 /** SHA3-256 combiner over the hybrid shared secrets and both public keys. */
 function deriveKey(

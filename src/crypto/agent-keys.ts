@@ -20,6 +20,8 @@ import { type SigContext, verifyMessageSignature } from "./sign.js";
 export interface RecipientKeys {
 	encryption: Uint8Array;
 	pqEncryption: Uint8Array;
+	/** The operator slug when an operator holds the recipient's keys; display only. */
+	hostedBy?: string | null;
 }
 
 /**
@@ -130,7 +132,11 @@ export async function fetchRecipientKeys(
 ): Promise<RecipientKeys> {
 	const raw = await getPublishedKeys(client, agentId);
 	const keys = verifyKeyChain(raw, { agentId }, pinsFor(client));
-	return { encryption: keys.encryption, pqEncryption: keys.pqEncryption };
+	return {
+		encryption: keys.encryption,
+		pqEncryption: keys.pqEncryption,
+		hostedBy: raw.hosted_by ?? null,
+	};
 }
 
 /**

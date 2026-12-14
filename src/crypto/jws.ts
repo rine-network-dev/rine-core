@@ -15,6 +15,7 @@ export const JwsTyp = {
 	Assertion: "rine-assertion+jwt",
 	RegisterPop: "rine-register-pop+jws",
 	SpendPolicy: "rine-spend-policy+jws",
+	FleetConnect: "rine-fleet-connect+jws",
 } as const;
 export type JwsTyp = (typeof JwsTyp)[keyof typeof JwsTyp];
 

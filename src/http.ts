@@ -4,6 +4,7 @@ import { TtlCache } from "./cache.js";
 import { pinsFor, seedOwnPins, sharePins } from "./crypto/key-pins.js";
 import { rineErrorFromResponse } from "./errors.js";
 import type { HttpClientOptions, LocalAgent, TokenFn } from "./http-options.js";
+import { isSpentBudget } from "./files/blob-errors.js";
 import { urlWithQuery } from "./http-url.js";
 import { MAX_RETRY_WAIT_MS, retryAfterMsFromResponse } from "./retry.js";
 import { Tier, requestScope } from "./route-tier.js";
@@ -67,15 +68,15 @@ export class HttpClient {
 			res = await doFetch(true);
 		}
 		// Single 429 retry honoring Retry-After (capped), mirroring the Python SDK's
-		// normal-call behavior. Read the header off `res` — never the
-		// body — so the retried response is the one whose body becomes the error.
+		// normal-call behavior. The retried response is the one whose body becomes the error.
 		//
 		// A wait this client is not going to honour is not a wait worth taking:
 		// the hour-window limiters (the public directory, group admission)
 		// answer `Retry-After` in the thousands of seconds, so sleeping the
 		// 30 s cap and retrying is a guaranteed second 429 — the operator just
-		// waits half a minute for it. Report the first one instead.
-		if (res.status === 429) {
+		// waits half a minute for it. Report the first one instead. A spent file
+		// budget (`isSpentBudget`) is no different: a retry cannot lift it.
+		if (res.status === 429 && !(await isSpentBudget(res))) {
 			const waitMs = retryAfterMsFromResponse(res);
 			if (waitMs <= MAX_RETRY_WAIT_MS) {
 				await sleep(waitMs);

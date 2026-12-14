@@ -31,6 +31,7 @@ export {
 	initMlsGroup,
 	resumeMlsGroupAdmission,
 } from "./mls-ops-admit.js";
+export { resumeOrFoundMlsGroup } from "./mls-ops-resume.js";
 export type {
 	MlsAdmissionOutcome,
 	MlsAdmissionResult,

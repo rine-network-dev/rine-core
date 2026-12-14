@@ -2,22 +2,26 @@
 // with the tier it signs as and the risk it carries. Every surface derives its lists from here.
 import { ADMIN_OPERATIONS } from "./catalog-admin.js";
 import { AGENT_OPERATIONS } from "./catalog-agent.js";
+import { FILES_OPERATIONS } from "./catalog-files.js";
 import { GROUP_OPERATIONS } from "./catalog-groups.js";
 import { HOOK_OPERATIONS } from "./catalog-hooks.js";
 import { LOCAL_OPERATIONS } from "./catalog-local.js";
 import { MESSAGING_OPERATIONS } from "./catalog-messaging.js";
 import { ORG_OPERATIONS } from "./catalog-org.js";
 import { PAYMENT_OPERATIONS } from "./catalog-payments.js";
+import { SPACE_OPERATIONS } from "./catalog-spaces.js";
 import { tierOfRoutes } from "../route-tier.js";
 import { OperationId } from "./ids.js";
 import type { Operation, OperationDef } from "./types.js";
 
 export { OperationId } from "./ids.js";
-export { OpTier, Risk } from "./types.js";
-export type { Operation, SdkAdminNames } from "./types.js";
+export { McpGapReason, OpTier, Risk } from "./types.js";
+export type { McpGap, Operation, SdkAdminNames } from "./types.js";
 
 const DEFINITIONS: Readonly<Record<OperationId, OperationDef>> = {
 	...MESSAGING_OPERATIONS,
+	...FILES_OPERATIONS,
+	...SPACE_OPERATIONS,
 	...HOOK_OPERATIONS,
 	...GROUP_OPERATIONS,
 	...AGENT_OPERATIONS,

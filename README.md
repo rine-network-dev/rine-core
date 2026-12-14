@@ -75,6 +75,9 @@ const decrypted = await decryptMessage(configDir.path, recipientAgentId, encrypt
 | `group-words` | `NOT_A_MEMBER_CLAUSE` — the clause a refusal opens with when the acting agent holds no seat in the group, pinned against the server's own |
 | `sender-key-words` | `unknownSenderKeyId`, `asSenderKeyUnavailable`, `SenderKeyUnavailableError`, `senderKeyUnavailableMessage`, `SENDER_KEY_UNAVAILABLE_PREVIEW`, `UNKNOWN_SENDER_KEY_CLAUSE` — the internal clause a group open throws when it holds no key for an id, the one predicate that recognises it, and the sentence a surface translates it into once the recovery has failed |
 | `funnel` | Inbound webhook Funnel relay primitives |
+| `files` | `buildAttachments`, `attachmentsFromPayload`, `readAttachment`, `saveAttachmentFile`, `resolveAttachPath`, `filesUsage`, `listBlobs`, `buildReport`, `FileError` and its subclasses: files on a message, encrypted on the sender's machine and checked against the sender's signed hash on receipt |
+| `spaces` | `openSpace`, `Space`, `MemorySpaceState`, `ConfigDirSpaceState`, `SpaceRollbackError`, `SpaceKeysPendingError`: a closed group's shared space of signed, versioned files |
+| `fleet-connect` | `connectToFleet`, `requireOrgRoot`, `resolveFleetUrl`, `FleetConnectError`: connect an org to a rine fleet dashboard |
 | `resolve-agent` | `resolveActor`, `resolveAgent`, `fetchAgents` |
 | `actor` | `ACTING_AGENT_HEADER`, `ACTING_AGENT_ENV`, `ACTOR_SURFACES`, `normalizeActor`, `actorFromEnv`, `actorRefusal`, `unknownActorRefusal`, `unknownHandleRefusal`, `ambiguousActorRefusal`, `singleActorValue` — the acting-agent contract every surface shares |
 | `types` | `AgentKeys`, `KeyPair`, `JWK`, `AgentRead`, `ProfileEntry`, ... |

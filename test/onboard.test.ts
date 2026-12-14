@@ -207,7 +207,7 @@ describe("performRegistration", () => {
 			org_name: REG_PARAMS.name,
 			org_slug: REG_PARAMS.slug,
 			consent: true,
-			terms_version: "1.3",
+			terms_version: "1.5",
 		});
 		expect(solve.reader_public_key).toMatch(BASE64URL_RE);
 		expect((solve.proof as string).split(".")).toHaveLength(3);

@@ -37,7 +37,7 @@ export function needsRotation(state: SenderKeyState): boolean {
 const MAX_SKIP = 1000;
 
 /** Copy Uint8Array into a plain ArrayBuffer-backed Uint8Array (required by Web Crypto). */
-function toPlainBuffer(src: Uint8Array): Uint8Array<ArrayBuffer> {
+export function toPlainBuffer(src: Uint8Array): Uint8Array<ArrayBuffer> {
 	const buf = new Uint8Array(src.length);
 	buf.set(src);
 	return buf;

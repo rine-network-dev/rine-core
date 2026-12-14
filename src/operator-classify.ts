@@ -3,11 +3,12 @@
  * agent's operator. Plugin code runs it, never the model, and the same function
  * serves the wake path and the read path so the two cannot disagree.
  *
- * A message is operator class only when all six hold:
+ * A message is operator class only when all six hold (a signed `fleet.notice` passes the same
+ * six and is `system_notice` instead: information only, no authority, no history twin):
  *  1. it verified, and it is a 1:1 message;
  *  2. `from_agent_id` is the pinned seat's id (never a handle);
  *  3. the key that verified the signature is the pinned key, compared in full;
- *  4. the SIGNED purpose is `operator.command` and the signed agent is this one
+ *  4. the SIGNED purpose is `operator.command` (or `fleet.notice`) and the signed agent is this one
  *     (the row's `type` is unsigned and is never read);
  *  5. `issued_at` is inside the window and not more than five minutes ahead, and the server
  *     did not mark the row `context_only` (any value: the sender is held, or the row was
@@ -37,6 +38,7 @@ import {
 	pinMatchesSender,
 } from "./operator-pin.js";
 import {
+	FLEET_NOTICE_PURPOSE,
 	OPERATOR_COMMAND_PURPOSE,
 	OPERATOR_FUTURE_SKEW_MS,
 	OPERATOR_WINDOW_MS,
@@ -57,6 +59,16 @@ function verdict(
 	reason: ClassReason,
 ): OperatorVerdict {
 	return { senderClass, reason };
+}
+
+/**
+ * A notice has no authority, so a verdict that would have been operator or operator history
+ * is `system_notice` with the same reason; a refusal stays `other`.
+ */
+function forPurpose(purpose: string, decided: OperatorVerdict): OperatorVerdict {
+	if (purpose !== FLEET_NOTICE_PURPOSE || decided.senderClass === "other")
+		return decided;
+	return verdict("system_notice", decided.reason);
 }
 
 function digestOf(encryptedPayload: string): string {
@@ -127,7 +139,10 @@ export async function classifyOperatorRow(
 		return verdict("other", "wrong_key");
 	const statement = parseOperatorStatement(result.plaintext);
 	if (statement === null) return verdict("other", "no_statement");
-	if (statement.purpose !== OPERATOR_COMMAND_PURPOSE)
+	if (
+		statement.purpose !== OPERATOR_COMMAND_PURPOSE &&
+		statement.purpose !== FLEET_NOTICE_PURPOSE
+	)
 		return verdict("other", "wrong_purpose");
 	if (!sameAgentId(statement.agent, ctx.selfAgentId))
 		return verdict("other", "wrong_recipient");
@@ -136,7 +151,10 @@ export async function classifyOperatorRow(
 		return verdict("other", "future");
 	const contextOnly = isContextOnly(row.contextOnly);
 	if (!contextOnly && now - statement.issuedAtMs > OPERATOR_WINDOW_MS)
-		return verdict("operator_history", "expired");
+		return forPurpose(
+			statement.purpose,
+			verdict("operator_history", "expired"),
+		);
 	try {
 		// A context row still goes through the ledger, so its nonce is spent: the same statement
 		// replayed in a later row, sent after the resume, is refused as a replay.
@@ -151,9 +169,12 @@ export async function classifyOperatorRow(
 					statement.nonce,
 					statement.issuedAtMs,
 				);
-				return contextOnly && decided.senderClass === "operator"
-					? verdict("operator_history", "context_only")
-					: decided;
+				return forPurpose(
+					statement.purpose,
+					contextOnly && decided.senderClass === "operator"
+						? verdict("operator_history", "context_only")
+						: decided,
+				);
 			},
 		);
 	} catch (err) {

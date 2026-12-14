@@ -1,6 +1,6 @@
 import { HttpMethod } from "../admin-routes.js";
 import { OperationId } from "./ids.js";
-import { type OperationDef, Risk } from "./types.js";
+import { OpTier, type OperationDef, Risk } from "./types.js";
 
 const { Get, Post, Put, Patch, Delete } = HttpMethod;
 
@@ -50,6 +50,16 @@ export const ORG_OPERATIONS = {
 		risk: Risk.SelfWrite,
 		cli: "org delegate revoke",
 		routes: [{ method: Delete, template: "/org/delegates/{id}" }],
+	},
+	[OperationId.OrgDelegateKeygen]: {
+		tier: OpTier.Admin,
+		risk: Risk.SelfWrite,
+		cli: "org delegate keygen",
+	},
+	[OperationId.OrgDelegateAdopt]: {
+		tier: OpTier.Admin,
+		risk: Risk.SelfWrite,
+		cli: "org delegate adopt",
 	},
 	[OperationId.OrgEventsTail]: {
 		risk: Risk.Read,

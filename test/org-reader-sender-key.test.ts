@@ -16,6 +16,7 @@ import {
 	SenderKeyReader,
 	type SenderVerifier,
 } from "../src/org-reader/sender-key.js";
+import { NO_ATTACHMENTS } from "../src/org-reader/attachments.js";
 import { distributionState } from "../src/org-reader/distribution.js";
 import { ReadGapReason } from "../src/org-reader/gaps.js";
 import { type ReadMessage, readMessage } from "../src/org-reader/page.js";
@@ -30,6 +31,7 @@ const verifier: SenderVerifier = {
 		return {
 			text: new TextDecoder().decode(decoded.payload),
 			verification: null,
+			attachments: NO_ATTACHMENTS,
 		};
 	},
 };
@@ -129,7 +131,7 @@ describe("SenderKeyReader.open", () => {
 	it("carries_the_verifier_verdict_and_withholds_text_when_unverified", async () => {
 		const state = generateSenderKey(GROUP, SENDER);
 		const reader = new SenderKeyReader({
-			verify: async () => ({ text: null, verification: "invalid" }),
+			verify: async () => ({ text: null, verification: "invalid", attachments: NO_ATTACHMENTS }),
 		});
 		reader.ingest([distribution(state)]);
 		const opened = await reader.open(await sealedRow(state, "hello"));

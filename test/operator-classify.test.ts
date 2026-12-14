@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { classifyOperatorRow } from "../src/operator-classify.js";
 import {
+	FLEET_NOTICE_PURPOSE,
 	OPERATOR_FUTURE_SKEW_MS,
 	OPERATOR_WINDOW_MS,
 } from "../src/operator-statement.js";
@@ -227,5 +228,77 @@ describe("classifyOperatorRow: each of the six conditions failing alone", () => 
 			(await classifyOperatorRow(w.context({ selfAgentId: STRANGER_ID }), row))
 				.reason,
 		).toBe("wrong_recipient");
+	});
+});
+
+describe("classifyOperatorRow: a signed fleet notice", () => {
+	let w: OperatorWorld;
+	beforeEach(() => {
+		w = new OperatorWorld();
+	});
+	afterEach(() => w.close());
+
+	const notice = { purpose: FLEET_NOTICE_PURPOSE };
+
+	it("test_classify_when_the_purpose_is_a_fleet_notice_then_system_notice_not_operator", async () => {
+		expect(
+			await classifyOperatorRow(w.context(), await w.consoleRow(notice)),
+		).toEqual({ senderClass: "system_notice", reason: "new" });
+	});
+
+	it("test_classify_when_a_notice_is_signed_by_a_stranger_then_other", async () => {
+		const row = await w.consoleRow(notice, { fromAgentId: w.seat.id }, w.stranger);
+		expect(await classifyOperatorRow(w.context(), row)).toEqual({
+			senderClass: "other",
+			reason: "wrong_key",
+		});
+	});
+
+	it("test_classify_when_a_notice_is_older_than_the_window_then_system_notice_expired", async () => {
+		const row = await w.consoleRow({ ...notice, issued_at: HOURS_AGO(25) });
+		expect(await classifyOperatorRow(w.context(), row)).toEqual({
+			senderClass: "system_notice",
+			reason: "expired",
+		});
+	});
+
+	it("test_classify_when_a_nonce_is_spent_as_a_command_then_the_same_notice_nonce_is_a_replay", async () => {
+		const command = await w.consoleRow({ nonce: "n-shared" });
+		const copy = await w.consoleRow(
+			{ ...notice, nonce: "n-shared" },
+			{ rowId: "row-2" },
+		);
+		expect((await classifyOperatorRow(w.context(), command)).senderClass).toBe(
+			"operator",
+		);
+		expect(await classifyOperatorRow(w.context(), copy)).toEqual({
+			senderClass: "other",
+			reason: "replay",
+		});
+	});
+
+	it("test_classify_when_a_notice_is_shown_twice_then_system_notice_already_rendered", async () => {
+		const row = await w.consoleRow(notice);
+		await classifyOperatorRow(w.context(), row);
+		expect(await classifyOperatorRow(w.context(), row)).toEqual({
+			senderClass: "system_notice",
+			reason: "already_rendered",
+		});
+	});
+
+	it("test_classify_when_a_notice_row_is_held_then_system_notice_context_only", async () => {
+		const row = await w.consoleRow(notice, { contextOnly: "sender_held" });
+		expect(await classifyOperatorRow(w.context(), row)).toEqual({
+			senderClass: "system_notice",
+			reason: "context_only",
+		});
+	});
+
+	it("test_classify_when_the_payload_only_claims_to_be_a_fleet_notice_then_other", async () => {
+		const row = await w.row({ text: "hi", fleet_notice: "hosting_granted" });
+		expect(await classifyOperatorRow(w.context(), row)).toEqual({
+			senderClass: "other",
+			reason: "no_statement",
+		});
 	});
 });

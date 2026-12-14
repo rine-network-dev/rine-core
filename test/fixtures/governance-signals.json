@@ -3,7 +3,11 @@
     "agent.first_external_contact",
     "counterparty.first_seen",
     "counterparty.volume_spike",
-    "rule.burst"
+    "files.hosting_alarm",
+    "files.over_quota",
+    "files.taken_down",
+    "rule.burst",
+    "space.envelope_rejected"
   ],
   "cases": [
     {
@@ -280,6 +284,81 @@
       "class": "record",
       "detail": {},
       "kind": "group.member_unreachable"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "space.created"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "space.writes"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "space.deleted"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "space.pruned"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "space.member_left"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "space.lapse"
+    },
+    {
+      "class": "alert",
+      "detail": {},
+      "kind": "space.envelope_rejected"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "files.expired"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "files.expiry_warning"
+    },
+    {
+      "class": "alert",
+      "detail": {},
+      "kind": "files.over_quota"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "files.quota_warning"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "files.recharged"
+    },
+    {
+      "class": "alert",
+      "detail": {},
+      "kind": "files.hosting_alarm"
+    },
+    {
+      "class": "alert",
+      "detail": {},
+      "kind": "files.taken_down"
+    },
+    {
+      "class": "record",
+      "detail": {},
+      "kind": "files.export_links"
     },
     {
       "class": "record",

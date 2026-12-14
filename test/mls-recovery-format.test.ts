@@ -19,6 +19,7 @@ import {
 	joinLines,
 	mlsInitInFlightSync,
 	mlsNeverFoundedSync,
+	unfoundedGroupNote,
 } from "../src/mls-recovery-format.js";
 
 const REPLAYED: MlsRecoveryResult = {
@@ -366,7 +367,7 @@ describe("mlsNeverFoundedSync", () => {
 	});
 
 	it("names the founding verb in each surface's own spelling", () => {
-		// One operation, four spellings. Every one of them is a verb this lane
+		// One operation, one spelling per kind of surface. Every one of them is a verb this lane
 		// verified reaches the founding path on the surface that passes it —
 		// naming a verb that refuses is what `notAnMlsGroupResume` exists to stop.
 		expect(mlsNeverFoundedSync("cli-resume-admission")).toContain(
@@ -377,6 +378,15 @@ describe("mlsNeverFoundedSync", () => {
 		);
 		expect(mlsNeverFoundedSync("tool-group-reclaim")).toContain(
 			"Run rine_group_reclaim on it to found its MLS state",
+		);
+	});
+
+	it("test_unfounded_note_when_repair_is_tool_resume_names_rine_group_resume_admission", () => {
+		// The MCP server and OpenClaw found a group with this verb; their
+		// `rine_group_reclaim` refuses an unlatched group, so naming it would send
+		// the model to a refusal.
+		expect(unfoundedGroupNote("tool-group-resume-admission")).toBe(
+			`${MLS_NEVER_FOUNDED_NOTE} Run rine_group_resume_admission on it to found its MLS state.`,
 		);
 	});
 

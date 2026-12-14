@@ -96,6 +96,15 @@ export function getProfile(
 	return loadProfiles(dir)[profile];
 }
 
+/** Drop `profile` from the stored profiles; a name that is absent changes nothing. */
+export function removeProfile(dir: string, profile: string): void {
+	updateProfiles(dir, (profiles) => {
+		if (profiles[profile] === undefined) return undefined;
+		const { [profile]: _dropped, ...rest } = profiles;
+		return rest;
+	});
+}
+
 /** Add `entry` under `profile` unless that name is already taken; returns whether it wrote. */
 export function addProfileIfAbsent(
 	dir: string,

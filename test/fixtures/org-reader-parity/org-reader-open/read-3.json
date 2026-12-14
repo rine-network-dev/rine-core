@@ -301,6 +301,8 @@
             "encryption_version": "sender-key-v1",
             "epoch": null,
             "text": "{\"text\":\"org-reader-874206 a2 hello\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null
@@ -324,6 +326,8 @@
             "encryption_version": "sender-key-v1",
             "epoch": null,
             "text": "{\"text\":\"org-reader-874206 c1 hello\"}",
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": null

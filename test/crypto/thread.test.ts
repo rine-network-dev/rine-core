@@ -543,6 +543,13 @@ describe("renderThreadText (content-type-gated SDK parity)", () => {
 		).toBe('{"body":"hi"}');
 	});
 
+	it("never renders the attachment manifest, whose blob entries hold content keys", () => {
+		const manifest = [{ kind: "blob", name: "a.bin", key: "SECRET-KEY", key_commit: "SECRET-COMMIT" }];
+		const shown = renderThreadText(JSON.stringify({ body: "hi", attachments: manifest }));
+		expect(shown).toBe('{"body":"hi"}');
+		expect(shown).not.toContain("SECRET");
+	});
+
 	it("returns a JSON string scalar unwrapped", () => {
 		expect(renderThreadText('"bare"')).toBe("bare");
 	});

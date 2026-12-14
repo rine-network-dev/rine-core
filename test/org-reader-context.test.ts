@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KeyChainError } from "../src/crypto/key-chain.js";
 import { pinsFor } from "../src/crypto/key-pins.js";
 import { decodeEnvelope } from "../src/crypto/envelope.js";
+import { NO_ATTACHMENTS } from "../src/org-reader/attachments.js";
 import { openDirect } from "../src/org-reader/direct.js";
 import { ReadGapReason } from "../src/org-reader/gaps.js";
 import { jsonResponse } from "./org-reader-client-fixture.js";
@@ -84,7 +85,7 @@ describe("ReadContext.verify", () => {
 			scope(b.id),
 			"2026-02-01T10:00:00Z",
 		);
-		expect(verdict).toEqual({ verification: null, text: "signed" });
+		expect(verdict).toEqual({ verification: null, text: "signed", attachments: NO_ATTACHMENTS });
 	});
 
 	it("decodes_leniently_keeping_a_byte_order_mark_as_python_does", async () => {
@@ -108,7 +109,7 @@ describe("ReadContext.verify", () => {
 			scope(crypto.randomUUID()),
 			"2026-02-01T10:00:00Z",
 		);
-		expect(verdict).toEqual({ verification: "invalid", text: null });
+		expect(verdict).toEqual({ verification: "invalid", text: null, attachments: NO_ATTACHMENTS });
 	});
 
 	it("withholds_the_text_when_the_server_names_another_sender", async () => {
@@ -119,7 +120,7 @@ describe("ReadContext.verify", () => {
 			scope(b.id),
 			"2026-02-01T10:00:00Z",
 		);
-		expect(verdict).toEqual({ verification: "sender-mismatch", text: null });
+		expect(verdict).toEqual({ verification: "sender-mismatch", text: null, attachments: NO_ATTACHMENTS });
 	});
 
 	it("is_unverifiable_when_the_senders_keys_cannot_be_read", async () => {
@@ -135,7 +136,7 @@ describe("ReadContext.verify", () => {
 			scope(b.id),
 			"2026-02-01T10:00:00Z",
 		);
-		expect(verdict).toEqual({ verification: "unverifiable", text: null });
+		expect(verdict).toEqual({ verification: "unverifiable", text: null, attachments: NO_ATTACHMENTS });
 	});
 });
 

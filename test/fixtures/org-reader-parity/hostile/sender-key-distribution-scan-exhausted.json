@@ -64,7 +64,7 @@
                 "x402_status": null,
                 "x402_rail": null,
                 "payload": {
-                  "encrypted_payload": "ApY_CUCTlV2at952f-dCDXwAAAAAOqZM0wQFc43iEhbdMvQ62HO0wUd44o4_jprbhBOaRbHIP1gE-brFqP6hMNI5wPXsCBgfZLNSxrHt0BVWU0hAaHotbZoAnXlVB8QmjhTReXeWvI5LHhqFfzr2GBtDdIofpGET-KIh_E-sUizSMe2JxaoVXVLzeD2ZkJ3E_dknOdMuqhSrI34fdCrv61h_n_pXWyb7WtKypYiji25IWyc",
+                  "encrypted_payload": "ApY_CUCTlV2at952f-dCDXwAAAAAREFF2ZIyRplxjtfUzakivuQohFEK9cxoTUU5Ic-9rNR5IsYTep-hTAn_d-9qOQeBehpPh6sJ6FhYU9DRifzDR5YCn9bPp_bCbxrwTEqgf9KJKWklsy-JgF5Kq3wIGYpco91AL2Co03LagbRswSP1BVYdsJHnACSFzptZz93zVn79v2rgqOFW-FoRiPZpOXfJ4wWzI5XDmqgqPV-zaNk",
                   "self_encrypted_payload": null,
                   "key_gen": 0
                 }
@@ -394,6 +394,8 @@
             "encryption_version": "sender-key-v1",
             "epoch": null,
             "text": null,
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": {

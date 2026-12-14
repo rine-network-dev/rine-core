@@ -8,8 +8,8 @@ import {
 	isParseFailure,
 	ownAgentId,
 	parseRow,
-	pythonIsoformat,
 } from "../src/org-reader/rows.js";
+import { pythonIsoformat } from "../src/org-reader/python-time.js";
 import { divergences } from "./org-reader-recorded.js";
 
 const FIXTURES = join(import.meta.dirname, "fixtures", "org-reader-parity");
@@ -218,6 +218,24 @@ describe("shapes recorded from the Python reader", () => {
 					const message = readMessage(row, {
 						epoch: want.epoch as number | null,
 						text: want.text as string | null,
+						attachments: {
+							entries: (
+								want.attachments as {
+									index: number;
+									name: string;
+									size: number;
+									media_type: string;
+									blob_id: string | null;
+								}[]
+							).map((entry) => ({
+								index: entry.index,
+								name: entry.name,
+								size: entry.size,
+								mediaType: entry.media_type,
+								blobId: entry.blob_id,
+							})),
+							malformed: want.attachments_malformed as string | null,
+						},
 						verification: want.verification as never,
 						equivocation: want.equivocation as boolean,
 						gap: want.gap as ReadGap | null,

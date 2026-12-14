@@ -47,9 +47,12 @@ describe("operation catalog", () => {
 			expect(missing.sort()).toEqual(
 				[
 					"AuthToken",
+					"FleetConnect",
 					"IdentityNew",
 					"KeysExport",
 					"KeysImport",
+					"OrgDelegateAdopt",
+					"OrgDelegateKeygen",
 					"OrgPhrase",
 					"OrgRecover",
 					"Onboard",
@@ -158,6 +161,28 @@ describe("operation catalog", () => {
 			for (const cli of ["inbox", "read", "thread", "whoami", "group list"]) {
 				expect(risk(cli), cli).toBe(Risk.Read);
 			}
+		});
+	});
+
+	describe("every agent-tier op has an MCP tool or a recorded reason", () => {
+		it("test_agent_operation_when_listed_has_exactly_one_of_mcp_or_mcp_gap", () => {
+			const wrong = entries
+				.filter((op) => op.tier === OpTier.Agent)
+				.filter((op) => (op.mcp === undefined) === (op.mcpGap === undefined))
+				.map((op) => op.id);
+			expect(wrong).toEqual([]);
+		});
+		it("test_non_agent_operation_when_listed_has_no_mcp_gap", () => {
+			const wrong = entries
+				.filter((op) => op.tier !== OpTier.Agent && op.mcpGap !== undefined)
+				.map((op) => op.id);
+			expect(wrong).toEqual([]);
+		});
+		// Pins the ruled tally: changing a count means changing the ruling with it.
+		it("test_mcp_gap_tally_when_counted_is_13_covered_and_32_cli_only", () => {
+			const gaps = entries.flatMap((op) => (op.mcpGap ? [op.mcpGap] : []));
+			expect(gaps.filter((gap) => "coveredBy" in gap)).toHaveLength(13);
+			expect(gaps.filter((gap) => "cliOnly" in gap)).toHaveLength(32);
 		});
 	});
 

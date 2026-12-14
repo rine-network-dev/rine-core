@@ -160,6 +160,7 @@ export class MlsReader {
 		return readMessage(row, {
 			text: verdict.text,
 			verification: verdict.verification,
+			attachments: verdict.attachments,
 			epoch,
 			slot: JSON.stringify([
 				groupId,

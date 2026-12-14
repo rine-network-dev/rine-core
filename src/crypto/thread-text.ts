@@ -40,5 +40,12 @@ export function renderThreadText(
 	) {
 		return (parsed as { text: string }).text;
 	}
-	return JSON.stringify(stripOperatorStatement(parsed));
+	return JSON.stringify(withoutManifest(stripOperatorStatement(parsed)));
+}
+
+/** A payload without its attachment manifest, whose entries hold each blob's content key. */
+export function withoutManifest(payload: unknown): unknown {
+	if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return payload;
+	const { attachments: _manifest, ...rest } = payload as Record<string, unknown>;
+	return rest;
 }

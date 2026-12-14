@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SENDER_KEY_DISTRIBUTION_TYPE } from "../src/control-frames.js";
 import { toBase64Url } from "../src/crypto/keys.js";
 import { generateSenderKey } from "../src/crypto/sender-keys.js";
+import { NO_ATTACHMENTS } from "../src/org-reader/attachments.js";
 import type { ReadContext } from "../src/org-reader/context.js";
 import { DistributionCache } from "../src/org-reader/distribution-cache.js";
 import type { ReadMessage } from "../src/org-reader/page.js";
@@ -29,6 +30,7 @@ function distribution(): ReadMessage {
 			type: SENDER_KEY_DISTRIBUTION_TYPE,
 		}),
 		text,
+		attachments: NO_ATTACHMENTS,
 		verification: null,
 		equivocation: false,
 		epoch: null,

@@ -67,5 +67,5 @@ export async function authenticateEnvelope(
 		createdAt,
 	);
 	assertGroupAuthenticity(verification.verificationStatus);
-	return { plaintext, senderKid: decoded.kid, ...verification };
+	return { plaintext, senderKid: decoded.kid, envelope: decoded, ...verification };
 }

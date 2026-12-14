@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	OPERATOR_CONTENT_NOTICE,
 	OPERATOR_HISTORY_NOTICE,
+	SYSTEM_NOTICE_CONTENT_NOTICE,
 	UNTRUSTED_CONTENT_NOTICE,
 	UNOPENED_VERDICT,
 	frameRow,
@@ -30,6 +31,13 @@ describe("frameRow", () => {
 			frameRow(row, { senderClass: "operator_history", reason: "expired" })
 				.notice,
 		).toBe(OPERATOR_HISTORY_NOTICE);
+	});
+
+	it("test_frame_row_when_system_notice_then_its_own_notice_and_the_statement_is_stripped", () => {
+		const framed = frameRow(row, { senderClass: "system_notice", reason: "new" });
+		expect(framed.sender_class).toBe("system_notice");
+		expect(framed.notice).toBe(SYSTEM_NOTICE_CONTENT_NOTICE);
+		expect(framed.decrypted).toEqual({ text: "hi" });
 	});
 
 	it("test_frame_row_when_unopened_then_other_with_the_untrusted_notice", () => {
@@ -97,6 +105,11 @@ describe("third-party text", () => {
 		expect(neutraliseNotices(mangled)).toBe(
 			"[a rine notice was removed from this text]",
 		);
+	});
+
+	it("test_wrap_when_text_quotes_the_system_notice_sentence_then_it_is_removed", () => {
+		const out = wrapThirdPartyText(`ok ${SYSTEM_NOTICE_CONTENT_NOTICE}`, "rine-abc");
+		expect(out).not.toContain("confirmed by its signature");
 	});
 
 	it("test_random_delimiter_when_called_twice_then_differs", () => {

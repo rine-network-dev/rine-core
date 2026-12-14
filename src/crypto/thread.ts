@@ -43,7 +43,7 @@ import {
 // The row module is not on the package's export map; this is its public face.
 export { THREAD_UNAVAILABLE } from "./thread-row.js";
 export type { ThreadRow, ThreadRowEntry } from "./thread-row.js";
-export { renderThreadText } from "./thread-text.js";
+export { renderThreadText, withoutManifest } from "./thread-text.js";
 
 /**
  * Decrypt one thread row with the caller's own keys and render it to a

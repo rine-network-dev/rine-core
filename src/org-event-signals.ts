@@ -15,6 +15,10 @@ const ALERT_KINDS: ReadonlySet<string> = new Set([
 	"counterparty.first_seen",
 	"counterparty.volume_spike",
 	"rule.burst",
+	"files.over_quota",
+	"files.hosting_alarm",
+	"files.taken_down",
+	"space.envelope_rejected",
 ]);
 const SUMMARY_KINDS: ReadonlySet<string> = new Set([
 	"counterparty.inbound_summary",

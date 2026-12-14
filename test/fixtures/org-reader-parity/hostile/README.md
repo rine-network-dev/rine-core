@@ -18,10 +18,48 @@ one thing made wrong, served to the reader by a scripted server, with what the r
 - Each case was scanned for secrets and for internal record ids before it was written, and
   recorded again when random bytes tripped a scan. Do not edit a file by hand: regenerate the set.
 
-122 cases: 21 direct, 23 escrow, 12 key-faults, 49 malformed, 17 sender-key.
+160 cases: 38 attachments, 21 direct, 23 escrow, 12 key-faults, 49 malformed, 17 sender-key.
 
 | case | what is wrong | what Python does |
 | --- | --- | --- |
+| `attachments-blob-entry-escaped-key-commit` | the manifest under another member, key_commit spelled with a \u escape | verified |
+| `attachments-blob-entry-nested-member` | the manifest under another member | verified |
+| `attachments-blob-entry-renamed-member` | the manifest under a member that is not attachments | verified |
+| `attachments-blob-entry-text-member` | the manifest quoted whole in the text member | verified |
+| `attachments-blob-listed` | a well-formed blob manifest, its blob named with an end of life | verified |
+| `attachments-blob-not-in-blobs` | a well-formed blob manifest on a row that lists no blobs | verified |
+| `attachments-byte-order-mark` | a manifest in a body that opens with a byte-order mark | verified |
+| `attachments-deep-nesting-beside-manifest` | a manifest in a body nested far deeper than a parser recurses | verified |
+| `attachments-infinity-beside-manifest` | a manifest in a body that also holds Infinity and -Infinity | verified |
+| `attachments-inline-and-blob` | an inline entry beside a blob entry, text with non-ASCII characters | verified |
+| `attachments-malformed-count` | an attachments member that is not a list | verified |
+| `attachments-malformed-key` | a manifest whose blob key is too short: refused whole, keys still withheld | verified |
+| `attachments-nan-beside-manifest` | a manifest in a body that also holds a bare NaN | verified |
+| `attachments-nan-in-manifest-entry` | a blob entry whose size is NaN | verified |
+| `attachments-private-use-text-beside-manifest` | a valid manifest body whose text is a private-use character then NaN, shown as written | verified |
+| `attachments-prose-bracket-names-attachments` | prose that opens with a bracket and mentions attachments, shown as sent | verified |
+| `attachments-prose-names-attachments` | ordinary prose that mentions attachments and a key, shown as sent | verified |
+| `attachments-prose-quotes-key-commit` | prose that merely quotes the key_commit name, withheld | verified |
+| `attachments-prose-windows-path` | prose that opens with a bracket and holds a Windows path, shown as sent | verified |
+| `attachments-unparsed-bom-after-space` | a space, then a byte-order mark, then the manifest | verified |
+| `attachments-unparsed-bom-before-member` | a byte-order mark in front of the attachments member | verified |
+| `attachments-unparsed-code-fence-lead` | the manifest inside a code fence | verified |
+| `attachments-unparsed-comment-inside` | a comment inside the object | verified |
+| `attachments-unparsed-escaped-member-name` | the member name spelled with a \u escape, trailing text | verified |
+| `attachments-unparsed-hangul-filler-lead` | an invisible Hangul filler before the manifest | verified |
+| `attachments-unparsed-letter-lead` | a letter before the manifest | verified |
+| `attachments-unparsed-lookalike-member-name` | a soft hyphen inside the member name, trailing text | verified |
+| `attachments-unparsed-nan-as-member-name` | a bare NaN where a member name belongs | verified |
+| `attachments-unparsed-nan-lead` | a bare NaN before the manifest | verified |
+| `attachments-unparsed-nan-then-trailing-data` | a manifest, then a bare NaN outside the object | verified |
+| `attachments-unparsed-nbsp-lead` | a no-break space before the manifest | verified |
+| `attachments-unparsed-nul-lead` | a NUL before the manifest | verified |
+| `attachments-unparsed-single-quotes` | the manifest in single quotes | verified |
+| `attachments-unparsed-trailing-comma` | a trailing comma before the closing brace | verified |
+| `attachments-unparsed-trailing-text` | a manifest followed by more text | verified |
+| `attachments-unparsed-truncated` | a manifest cut off before its closing brace | verified |
+| `attachments-unparsed-two-objects` | two manifest objects, one after the other | verified |
+| `attachments-unparsed-utf16` | UTF-16 text read as UTF-8: a NUL after every character | verified |
 | `direct-control` | an honest 1:1 message from a foreign agent | verified |
 | `direct-copies-agree` | both org agents hold a copy and the two envelopes are equal | verified |
 | `direct-copies-differ` | both org agents hold a copy and the sender signed two different texts | verified (equivocation) |

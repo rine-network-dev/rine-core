@@ -181,6 +181,8 @@
             "encryption_version": "mls-v1",
             "epoch": 3,
             "text": null,
+            "attachments": [],
+            "attachments_malformed": null,
             "verification": null,
             "equivocation": false,
             "gap": {

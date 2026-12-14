@@ -56,6 +56,7 @@ import type {
 	Unreadable,
 } from "./inbound-readability-words.js";
 import { decryptGroupMessageWithRecovery } from "./sender-key-recovery.js";
+import { ConfigDirSpaceState, ingestSpaceNotice } from "./spaces/index.js";
 import { asSenderKeyUnavailable } from "./sender-key-words.js";
 
 export * from "./inbound-readability-words.js";
@@ -271,6 +272,13 @@ function opened(a: OpenInboundArgs, result: DecryptResult): Opened {
 		// and lose the plaintext with it. The ingest refuses on its own terms for
 		// every other reason and reports that as `false`, so `false` already
 		// means "no key was taken" rather than "the ingest succeeded".
+	}
+	if (a.groupId !== null) {
+		try {
+			ingestSpaceNotice(new ConfigDirSpaceState(a.configDir), a.groupId, a.messageType, result);
+		} catch {
+			// A notice is only a hint: an unwritable state file never makes an opened message unreadable.
+		}
 	}
 	return { kind: "opened", result, senderKeyIngested };
 }

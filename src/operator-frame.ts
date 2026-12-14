@@ -11,6 +11,7 @@
 import {
 	OPERATOR_CONTENT_NOTICE,
 	OPERATOR_HISTORY_NOTICE,
+	SYSTEM_NOTICE_CONTENT_NOTICE,
 	UNTRUSTED_CONTENT_NOTICE,
 	isGroupInvite,
 	isHiddenFromModel,
@@ -31,6 +32,8 @@ export function noticeForClass(senderClass: SenderClass): string {
 			return OPERATOR_CONTENT_NOTICE;
 		case "operator_history":
 			return OPERATOR_HISTORY_NOTICE;
+		case "system_notice":
+			return SYSTEM_NOTICE_CONTENT_NOTICE;
 		case "other":
 			return UNTRUSTED_CONTENT_NOTICE;
 	}

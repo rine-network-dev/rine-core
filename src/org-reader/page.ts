@@ -1,7 +1,9 @@
 /** What one read call returns: the messages of a feed page, plus the problems found outside any one message. */
 import type { VerificationStatus } from "../crypto/message.js";
 import { type ReadFinding, type ReadGap, findingToJson, gapToJson } from "./gaps.js";
-import { type Row, partyToJson, pythonIsoformat } from "./rows.js";
+import { type AttachmentListing, NO_ATTACHMENTS, manifestToJson } from "./attachments.js";
+import { pythonIsoformat } from "./python-time.js";
+import { type Row, partyToJson } from "./rows.js";
 
 /**
  * One feed row, opened or explained. `text` is set only for a row whose sender signature
@@ -12,6 +14,8 @@ import { type Row, partyToJson, pythonIsoformat } from "./rows.js";
 export interface ReadMessage {
 	readonly row: Row;
 	readonly text: string | null;
+	/** The attachments `text` no longer carries: display fields only, never the manifest. */
+	readonly attachments: AttachmentListing;
 	readonly verification: VerificationStatus | null;
 	readonly equivocation: boolean;
 	readonly epoch: number | null;
@@ -30,6 +34,7 @@ export function readMessage(
 	return {
 		row,
 		text: null,
+		attachments: NO_ATTACHMENTS,
 		verification: null,
 		equivocation: false,
 		epoch: null,
@@ -64,6 +69,8 @@ export function messageToJson(message: ReadMessage): Record<string, unknown> {
 		encryption_version: row.encryptionVersion,
 		epoch: message.epoch,
 		text: message.text,
+		attachments: manifestToJson(message.attachments, row.blobs),
+		attachments_malformed: message.attachments.malformed,
 		verification: message.verification,
 		equivocation: message.equivocation,
 		gap: message.gap === null ? null : gapToJson(message.gap),

@@ -28,7 +28,7 @@ import { solveTimeLockWithProgress } from "./timelock.js";
 import { join } from "node:path";
 
 /** The terms version sent when the challenge names none (a server that predates it); pinned to landing/public/terms.html by tests/test_terms-version-pinned_group0.py. */
-export const TERMS_VERSION = "1.3";
+export const TERMS_VERSION = "1.5";
 
 interface ChallengeResponse {
 	/** The terms version the server presented; absent from a server that predates it. */

@@ -90,10 +90,13 @@ export function mlsInitInFlightSync(groupRef: string): string {
  *   - `tool-group-reclaim` — `rine_group_reclaim` where it wraps that verb
  *     (`rine-crewai`, `rine-langchain`, `rine-hermes`, `rine-mastra`,
  *     `rine-eve`).
- *   - `none` — every surface whose nearest verb throws instead of founding:
- *     `rine-mcp` and `rine-openclaw`. Naming a verb that refuses is the
- *     failure mode {@link notAnMlsGroupResume} exists to prevent, one level
- *     up.
+ *   - `tool-group-resume-admission` — `rine_group_resume_admission`, which
+ *     runs `resumeOrFoundMlsGroup` (`rine-mcp`, and `rine-openclaw`, which
+ *     serves the MCP tool modules). Their `rine_group_reclaim` refuses an
+ *     unlatched group, so it is this verb they name.
+ *   - `none` — a surface whose nearest verb throws instead of founding.
+ *     Naming a verb that refuses is the failure mode
+ *     {@link notAnMlsGroupResume} exists to prevent, one level up.
  *
  * It is a value rather than a caller-supplied string so the clauses live here,
  * with the sentence they are part of, instead of drifting across the surfaces
@@ -105,6 +108,7 @@ export type UnfoundedGroupRepair =
 	| "cli-resume-admission"
 	| "sdk-resume-admission"
 	| "tool-group-reclaim"
+	| "tool-group-resume-admission"
 	| "none";
 
 /**
@@ -118,15 +122,15 @@ export type UnfoundedGroupRepair =
  * that token, which is what the two stacks had already done to each other on a
  * sentence nothing bound.
  *
- * `null` is a surface whose nearest verb refuses instead of founding:
- * `rine-mcp`'s `rine_group_reclaim` refuses an unlatched group outright, so
- * `rine-mcp` and `rine-openclaw` name no verb. Naming one that refuses is the
- * failure mode {@link notAnMlsGroupResume} exists to prevent, one level up.
+ * `null` is a surface whose nearest verb refuses instead of founding. Naming
+ * one that refuses is the failure mode {@link notAnMlsGroupResume} exists to
+ * prevent, one level up.
  */
 const REPAIR_VERBS: Record<UnfoundedGroupRepair, string | null> = {
 	"cli-resume-admission": "rine group resume-admission",
 	"sdk-resume-admission": "resumeMlsAdmission()",
 	"tool-group-reclaim": "rine_group_reclaim",
+	"tool-group-resume-admission": "rine_group_resume_admission",
 	none: null,
 };
 
@@ -194,9 +198,9 @@ const UNFOUNDED_REPAIR_STATE_CLAUSES = repairClauses(
  *     the send path mints and fans out sender keys for it, and it carries
  *     messages. What it has not got is the MLS it was created for.
  *
- * It names no verb and no group. It names no verb because six agent surfaces
- * have none that founds a group — {@link UnfoundedGroupRepair} is where a
- * surface that HAS one says so. It names no group because it is appended to a
+ * It names no verb and no group. It names no verb because every surface
+ * spells the founding verb its own way — {@link UnfoundedGroupRepair} is where
+ * a surface says which. It names no group because it is appended to a
  * sentence that already did, the {@link MLS_EVICTED_BY_COMMIT} shape: a second
  * identifier in the same answer is what makes two stacks' output differ.
  */

@@ -391,6 +391,8 @@ const HEARTBEAT_SEAMS: Record<HeartbeatSeam, readonly string[]> = {
 		"addMlsGroupMembers",
 		"initMlsGroup",
 		"resumeMlsGroupAdmission",
+		// Founds through initMlsGroup or continues through resumeMlsGroupAdmission.
+		"resumeOrFoundMlsGroup",
 		"externalJoinMlsGroup",
 		"reclaimOrphanLeaves",
 		"removeMlsGroupMember",
@@ -723,6 +725,7 @@ describe("every MLS name is answerable for its heartbeat", () => {
 			"recoverMlsGroup",
 			"removeMlsGroupMember",
 			"resumeMlsGroupAdmission",
+			"resumeOrFoundMlsGroup",
 			"syncMlsGroup",
 		]) {
 			expect(beating.has(verb), `${verb} has no heartbeat seam`).toBe(true);

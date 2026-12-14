@@ -4,6 +4,7 @@ import type { InnerEnvelope } from "../crypto/envelope.js";
 import type { VerificationStatus } from "../crypto/message.js";
 import type { SigContext } from "../crypto/sign.js";
 import { seedOwnPins } from "../crypto/key-pins.js";
+import { type AttachmentListing, NO_ATTACHMENTS, splitPayload } from "./attachments.js";
 import type { ReaderClient } from "./client.js";
 import type { ReadKey } from "./keys.js";
 import type { Party, Row } from "./rows.js";
@@ -21,6 +22,8 @@ const LENIENT_UTF8 = new TextDecoder("utf-8", {
 export interface Verdict {
 	readonly verification: VerificationStatus | null;
 	readonly text: string | null;
+	/** The display fields of the attachments `text` no longer carries. */
+	readonly attachments: AttachmentListing;
 }
 
 export interface ReadContextOptions {
@@ -81,8 +84,13 @@ export class ReadContext {
 			scope,
 			createdAt,
 		);
-		return result.verified
-			? { verification: null, text: LENIENT_UTF8.decode(envelope.payload) }
-			: { verification: result.verificationStatus, text: null };
+		if (!result.verified)
+			return {
+				verification: result.verificationStatus,
+				text: null,
+				attachments: NO_ATTACHMENTS,
+			};
+		const { text, manifest } = splitPayload(LENIENT_UTF8.decode(envelope.payload));
+		return { verification: null, text, attachments: manifest };
 	}
 }

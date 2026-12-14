@@ -61,6 +61,7 @@ import {
 	processMlsWelcomes,
 	removeMlsGroupMember,
 	resumeMlsGroupAdmission,
+	resumeOrFoundMlsGroup,
 } from "../src/mls-ops.js";
 
 const SELF_ID = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";
@@ -718,6 +719,74 @@ describe("resumeMlsGroupAdmission", () => {
 
 		expect(result.added).toBe(1);
 		expect(outcomeFor(result, stranded)?.status).toBe("added");
+	});
+});
+
+// The one latch branch the CLI, the TS SDK and the MCP tool share.
+describe("resumeOrFoundMlsGroup", () => {
+	it("test_resume_or_found_when_group_unlatched_founds_it_through_init", async () => {
+		const joiner = agent();
+		vi.mocked(mlsInit).mockResolvedValue({
+			mls_pending: true,
+			members: [
+				{ agent_id: SELF_ID, has_key_package: true },
+				{ agent_id: joiner, has_key_package: true },
+			],
+		});
+
+		const result = await resumeOrFoundMlsGroup(
+			dir,
+			SELF_ID,
+			GROUP_ID,
+			{ mls_group_id: null },
+			client,
+		);
+
+		expect(mlsInit).toHaveBeenCalledTimes(1);
+		expect(result).toMatchObject({ epoch: 1, added: 1 });
+		expect(outcomeFor(result, joiner)?.status).toBe("added");
+	});
+
+	it("test_resume_or_found_when_group_latched_resumes_without_reclaiming", async () => {
+		seedGroup();
+		invited = agents(2);
+
+		const result = await resumeOrFoundMlsGroup(
+			dir,
+			SELF_ID,
+			GROUP_ID,
+			{ mls_group_id: "latched" },
+			client,
+		);
+
+		expect(mlsInit).not.toHaveBeenCalled();
+		expect(result.added).toBe(2);
+		expect(result.reclamation).toBeUndefined();
+	});
+
+	it("test_resume_or_found_when_invitee_has_not_accepted_seats_them_from_live_requests", async () => {
+		seedGroup();
+		const invitee = agent();
+		invited = [invitee];
+
+		const result = await resumeOrFoundMlsGroup(
+			dir,
+			SELF_ID,
+			GROUP_ID,
+			{ mls_group_id: "latched" },
+			client,
+			undefined,
+			{ reclaim: true },
+		);
+
+		expect(reads()).toContainEqual([
+			`/groups/${GROUP_ID}/requests`,
+			{ outstanding: "live" },
+			undefined,
+		]);
+		// Seated, and never counted as an orphan by the reclamation pass.
+		expect(outcomeFor(result, invitee)?.status).toBe("added");
+		expect(result.reclamation?.reclaimed ?? 0).toBe(0);
 	});
 });
 

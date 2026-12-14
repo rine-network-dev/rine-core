@@ -125,7 +125,7 @@ describe("agent notices golden", () => {
 
 	it("test_notice_for_class_when_each_class_is_asked_then_matches_golden", () => {
 		const { class_notices } = read();
-		expect(class_notices).toHaveLength(3);
+		expect(class_notices).toHaveLength(4);
 		for (const { class: senderClass, expected } of class_notices) {
 			expect(noticeForClass(senderClass)).toBe(expected);
 		}

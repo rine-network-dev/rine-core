@@ -124,7 +124,8 @@ describe("a seated member with no local state", () => {
 				"this agent cannot verify, because the server no longer vouches for that " +
 				"agent. The group's seat for it must be reclaimed first: any other member " +
 				"that holds a leaf in the group can run " +
-				"`rine group resume-admission --reclaim` (an admin is not required); then " +
+				"`rine group resume-admission --reclaim` on the CLI, or `rine_group_reclaim` " +
+				"on an agent surface (an admin is not required); then " +
 				"the join can be repeated.",
 		});
 		expect(scene.posted.length).toBe(before);

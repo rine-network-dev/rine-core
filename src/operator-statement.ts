@@ -14,8 +14,11 @@ import { instantMicros } from "./crypto/instant.js";
 /** The payload key that carries the statement. */
 export const OPERATOR_STATEMENT_KEY = "rine.operator";
 
-/** The only purpose that confers operator class. */
+/** The purpose that confers operator class. */
 export const OPERATOR_COMMAND_PURPOSE = "operator.command";
+
+/** The purpose of a platform notice the fleet sends through the console seat: it informs, it never commands. */
+export const FLEET_NOTICE_PURPOSE = "fleet.notice";
 
 /** How long after `issued_at` a statement still counts as a new instruction (24 hours). */
 export const OPERATOR_WINDOW_MS = 24 * 60 * 60 * 1000;

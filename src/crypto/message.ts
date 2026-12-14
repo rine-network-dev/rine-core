@@ -15,7 +15,7 @@ import {
 	fetchRecipientKeys,
 	verifyEnvelopeSender,
 } from "./agent-keys.js";
-import { decodeEnvelope, encodeEnvelope } from "./envelope.js";
+import { type InnerEnvelope, decodeEnvelope, encodeEnvelope } from "./envelope.js";
 import {
 	ENCRYPTION_VERSION_HYBRID_V2,
 	openHybrid,
@@ -91,6 +91,8 @@ export class GroupAuthenticityError extends Error {
 export interface DecryptResult {
 	plaintext: string;
 	senderKid: string;
+	/** The signed inner envelope exactly as opened: what a verifiable report carries. */
+	envelope?: InnerEnvelope;
 	verified: boolean;
 	verificationStatus: VerificationStatus;
 	/**
@@ -217,6 +219,11 @@ export async function encryptMessage(
  *
  * The two agent IDs are named, not positional: both are strings, so a swapped
  * pair would type-check and seal to the wrong key.
+ *
+ * `onHostedRecipient` is called with the operator slug when the recipient's keys
+ * are held by an operator (the server's hosted marker), so a surface can tell its
+ * caller. The marker is read off the keys response already fetched here; it never
+ * reaches the returned seal, which spreads into the request body.
  */
 export async function sealForAgent(
 	client: Pick<HttpClient, "get">,
@@ -226,8 +233,10 @@ export async function sealForAgent(
 		recipientAgentId,
 	}: { readonly senderAgentId: string; readonly recipientAgentId: string },
 	payload: unknown,
+	onHostedRecipient?: (hostedBy: string) => void,
 ): Promise<EncryptResult> {
 	const recipientKeys = await fetchRecipientKeys(client, recipientAgentId);
+	if (recipientKeys.hostedBy) onHostedRecipient?.(recipientKeys.hostedBy);
 	return encryptMessage(
 		configDir,
 		senderAgentId,
@@ -299,5 +308,5 @@ export async function decryptMessage(
 	const plaintext = new TextDecoder("utf-8", { fatal: true }).decode(
 		decoded.payload,
 	);
-	return { plaintext, senderKid: decoded.kid, ...verification };
+	return { plaintext, senderKid: decoded.kid, envelope: decoded, ...verification };
 }

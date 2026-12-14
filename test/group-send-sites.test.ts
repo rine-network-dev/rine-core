@@ -2,11 +2,11 @@
  * Every client that SEALS a group post asks `assertGroupPostable` first.
  *
  * A guard that exists but is skipped by one sender is a key DM fanned out to
- * every member of a group our org's rule closed. This reads the three send
+ * every member of a group our org's rule closed. This reads the listed send
  * sites' source (the sealing sites are the ones that call
  * `getOrCreateSenderKey`) and asserts the order: downgrade guard, posting guard,
  * then the key. It also lists every caller of `assertNoMlsDowngrade` in the
- * shipped sources, so a fourth sealing site cannot appear without this test
+ * shipped sources, so an unlisted sealing site cannot appear without this test
  * being told about it.
  *
  * The receive side is excluded by name: `message-group.ts` calls the downgrade
@@ -24,6 +24,7 @@ const SEND_SITES = [
 	"rine-cli/src/commands/messages-send-seal.ts",
 	"rine-ts-sdk/src/resources/messages.ts",
 	"rine-mcp/src/tools/messaging.ts",
+	"rine-core/src/spaces/space-notice.ts",
 ] as const;
 
 const RECEIVE_SIDE = ["rine-core/src/message-group.ts"] as const;

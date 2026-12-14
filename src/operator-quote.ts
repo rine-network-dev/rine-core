@@ -17,6 +17,7 @@ import { randomBytes } from "node:crypto";
 import {
 	OPERATOR_CONTENT_NOTICE,
 	OPERATOR_HISTORY_NOTICE,
+	SYSTEM_NOTICE_CONTENT_NOTICE,
 	UNTRUSTED_CONTENT_NOTICE,
 } from "./control-frames.js";
 
@@ -53,6 +54,7 @@ const NOTICE_PATTERNS: readonly RegExp[] = [
 	UNTRUSTED_CONTENT_NOTICE,
 	OPERATOR_CONTENT_NOTICE,
 	OPERATOR_HISTORY_NOTICE,
+	SYSTEM_NOTICE_CONTENT_NOTICE,
 ].map(patternFor);
 
 /** `text` with every copy of a rine notice replaced by {@link NEUTRALISED_NOTICE}. */

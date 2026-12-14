@@ -29,6 +29,7 @@ describe("routeTier", () => {
 		["GET", "/orgs/me/branches/main/escrow-key"],
 		["POST", "/messages"],
 		["GET", "/whoami"],
+		["GET", "/org/files/usage"],
 		["POST", "/org"],
 		["GET", "/org/"],
 		["DELETE", "/agents/"],
