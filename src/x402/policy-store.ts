@@ -32,6 +32,7 @@ export type StoredPolicy =
 			kind: typeof StoredPolicyKind.Signed;
 			policy: PaymentPolicy;
 			agentId: string;
+			iat: number;
 			compact: string;
 	  };
 
@@ -52,8 +53,8 @@ function parseStored(raw: unknown): StoredPolicy {
 		if (Object.keys(fields).length !== 1 || typeof compact !== "string") {
 			return { kind: StoredPolicyKind.Malformed };
 		}
-		const { agentId, policy } = claimsPolicy(unverifiedJwsClaims(compact));
-		return { kind: StoredPolicyKind.Signed, policy, agentId, compact };
+		const { agentId, policy, iat } = claimsPolicy(unverifiedJwsClaims(compact));
+		return { kind: StoredPolicyKind.Signed, policy, agentId, iat, compact };
 	} catch {
 		return { kind: StoredPolicyKind.Malformed };
 	}

@@ -20,6 +20,7 @@ import { externalJoinMlsGroup } from "./mls-external-join.js";
 import { processMlsWelcomes } from "./mls-ops-join.js";
 import { syncMlsGroup } from "./mls-ops-sync.js";
 import { admitSenderHistory } from "./mls-read-history.js";
+import { type MlsSealOptions, assertTreeWithin } from "./mls-seal-scope.js";
 
 /**
  * Encrypt a payload for an MLS-active group.
@@ -32,6 +33,9 @@ import { admitSenderHistory } from "./mls-read-history.js";
  * ciphertext is prefixed with `VERSION_MLS` (0x04) and base64url-encoded to
  * match the version-byte dispatch in `decryptGroupMessage` (`message-group.ts`).
  *
+ * With `options.allowedMembers`, a tree holding anyone else is refused with
+ * `MlsMembersChanged` before the ratchet advances; nothing is sealed.
+ *
  * State is keyed by the rine group UUID (`groupId`), the same identifier used by
  * `decryptGroupMessage` and the MLS API routes — never the opaque `mls_group_id`
  * latch or the MLS-internal group id.
@@ -41,8 +45,10 @@ export async function encryptMlsGroupMessage(
 	senderAgentId: string,
 	groupId: string,
 	payload: unknown,
+	options: MlsSealOptions = {},
 ): Promise<EncryptResult> {
 	const group = openMlsGroup(configDir, senderAgentId, groupId);
+	if (options.allowedMembers) assertTreeWithin(group, groupId, options.allowedMembers);
 
 	const keys = loadAgentKeys(configDir, senderAgentId);
 	const plaintext = new TextEncoder().encode(JSON.stringify(payload));

@@ -86,6 +86,7 @@ import * as messageMls from "../src/message-mls.js";
 import * as mlsCommitModule from "../src/mls-commit.js";
 import * as mlsOps from "../src/mls-ops.js";
 import * as mlsResync from "../src/mls-ops-resync.js";
+import * as mlsSealScope from "../src/mls-seal-scope.js";
 import * as readRefusal from "../src/mls-read-refusal.js";
 import * as rotatedLeaf from "../src/mls-rotated-leaf.js";
 import * as recoveryFormat from "../src/mls-recovery-format.js";
@@ -565,6 +566,11 @@ const HEARTBEAT_SEAMS: Record<HeartbeatSeam, readonly string[]> = {
 		// already holds, spends no key package and posts no commit, and the send
 		// that calls it syncs first.
 		"encryptMlsGroupMessage",
+		// The seal's member-scope check: it reads the tree of the group the seal
+		// already opened and refuses, touching no store and posting nothing.
+		"MlsMembersChanged",
+		"assertTreeWithin",
+		"treeIsWithin",
 	],
 };
 
@@ -605,6 +611,7 @@ const CENSUS_MODULES = {
 	"mls-read-refusal.js": readRefusal,
 	"group-recovery.js": groupRecovery,
 	"message-mls.js": messageMls,
+	"mls-seal-scope.js": mlsSealScope,
 };
 
 /** A module path the census is answerable for, as `index.ts` names it. */

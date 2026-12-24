@@ -30,6 +30,8 @@ export const FIXTURE = JSON.parse(
 	fs.readFileSync(new URL("./fixtures/project-dir-vectors.json", import.meta.url), "utf8"),
 );
 
+/** Owner-only, whatever umask the suite runs under: the code refuses a group-writable file. */
+const PRIVATE = { mode: 0o600 };
 const realGetuid = process.getuid;
 let home: string;
 
@@ -43,7 +45,7 @@ export const at = (path: string) => join(home, path);
 export function useVectorHome(): void {
 	beforeEach(() => {
 		home = join(fs.realpathSync(fs.mkdtempSync(join(tmpdir(), "rine-dir-vectors-"))), "home");
-		fs.mkdirSync(home);
+		fs.mkdirSync(home, { mode: 0o700 });
 		vi.stubEnv("HOME", home);
 		delete process.env.RINE_CONFIG_DIR;
 		delete process.env.CLAUDE_PROJECT_DIR;
@@ -78,26 +80,26 @@ function writeIdentity(dir: string, op: Op): void {
 		case "none":
 			return;
 		case "empty-object":
-			return fs.writeFileSync(file, "{}");
+			return fs.writeFileSync(file, "{}", PRIVATE);
 		case "bad-utf8":
-			return fs.writeFileSync(file, Buffer.concat([Buffer.from(record.slice(0, -2)), Buffer.from([0xff]), Buffer.from('"}')]));
+			return fs.writeFileSync(file, Buffer.concat([Buffer.from(record.slice(0, -2)), Buffer.from([0xff]), Buffer.from('"}')]), PRIVATE);
 		case "directory":
-			return fs.mkdirSync(file);
+			return fs.mkdirSync(file, { mode: 0o700 });
 		case "oversize":
-			return fs.writeFileSync(file, record + " ".repeat(MAX_IDENTITY_BYTES));
+			return fs.writeFileSync(file, record + " ".repeat(MAX_IDENTITY_BYTES), PRIVATE);
 		case "symlink":
-			fs.writeFileSync(`${dir}-identity.json`, record);
+			fs.writeFileSync(`${dir}-identity.json`, record, PRIVATE);
 			return fs.symlinkSync(`${dir}-identity.json`, file);
 		case "nested":
-			return fs.writeFileSync(file, "[".repeat(op.nested as number));
+			return fs.writeFileSync(file, "[".repeat(op.nested as number), PRIVATE);
 		default:
-			return fs.writeFileSync(file, record);
+			return fs.writeFileSync(file, record, PRIVATE);
 	}
 }
 
 function writeRegistry(bytes: string): void {
 	fs.mkdirSync(at(".config/rine"), { recursive: true, mode: 0o700 });
-	fs.writeFileSync(at(`.config/rine/${BOUND_DIRS_FILE}`), bytes, { mode: 0o600 });
+	fs.writeFileSync(at(`.config/rine/${BOUND_DIRS_FILE}`), bytes, PRIVATE);
 }
 
 /** Set the raw registry entry at `key`. */
@@ -189,10 +191,10 @@ export function apply(op: Op): void {
 	switch (op.op) {
 		case "dir":
 			fs.mkdirSync(path, { recursive: true, mode: 0o700 });
-			fs.writeFileSync(join(path, "profiles.json"), "{}");
+			fs.writeFileSync(join(path, "profiles.json"), "{}", PRIVATE);
 			return writeIdentity(path, op);
 		case "link":
-			fs.mkdirSync(join(path, ".."), { recursive: true });
+			fs.mkdirSync(join(path, ".."), { recursive: true, mode: 0o700 });
 			return fs.symlinkSync(op.to as string, path);
 		case "unlink":
 			return fs.unlinkSync(path);
@@ -201,11 +203,11 @@ export function apply(op: Op): void {
 		case "remove":
 			return fs.rmSync(path, { recursive: true, force: true });
 		case "mkdir":
-			return void fs.mkdirSync(path, { recursive: true });
+			return void fs.mkdirSync(path, { recursive: true, mode: 0o700 });
 		case "chmod":
 			return fs.chmodSync(path, Number.parseInt(op.mode as string, 8));
 		case "file":
-			return fs.writeFileSync(path, "");
+			return fs.writeFileSync(path, "", PRIVATE);
 		case "bind":
 			return recordBoundDir(path);
 		case "registry-raw":

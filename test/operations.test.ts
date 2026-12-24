@@ -179,10 +179,10 @@ describe("operation catalog", () => {
 			expect(wrong).toEqual([]);
 		});
 		// Pins the ruled tally: changing a count means changing the ruling with it.
-		it("test_mcp_gap_tally_when_counted_is_13_covered_and_32_cli_only", () => {
+		it("test_mcp_gap_tally_when_counted_is_13_covered_and_36_cli_only", () => {
 			const gaps = entries.flatMap((op) => (op.mcpGap ? [op.mcpGap] : []));
 			expect(gaps.filter((gap) => "coveredBy" in gap)).toHaveLength(13);
-			expect(gaps.filter((gap) => "cliOnly" in gap)).toHaveLength(32);
+			expect(gaps.filter((gap) => "cliOnly" in gap)).toHaveLength(36);
 		});
 	});
 

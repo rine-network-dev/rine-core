@@ -16,6 +16,10 @@ const OPERATION_IDS = [
 	"DiscoverGroups",
 	"DiscoverGroupInspect",
 	"Tui",
+	"PluginStatus",
+	"PluginMute",
+	"PluginUnmute",
+	"PluginPostConsent",
 	// received attachments and the org's file storage
 	"AttachmentSave",
 	"AttachmentList",

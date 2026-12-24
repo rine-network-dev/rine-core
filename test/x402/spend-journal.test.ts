@@ -1,10 +1,10 @@
-import { execSync } from "node:child_process";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import * as fs from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+	afterAll,
 	afterEach,
 	beforeAll,
 	beforeEach,
@@ -360,12 +360,27 @@ describe("reserveSpend cross-process contention", () => {
 		new URL("./fixtures/reserve-worker.mjs", import.meta.url),
 	);
 	let dir: string;
+	let builtDir: string;
 
-	// The worker imports the BUILT package so the OS file-lock is genuinely
-	// cross-process; ensure dist is current for a standalone `vitest run`.
+	// The worker imports a BUILT copy of the package so the OS file-lock is
+	// genuinely cross-process. It is built from the current sources into a
+	// private directory, never into dist/: ci.sh's other lanes import dist/
+	// while this suite runs, and a rebuild there (tsdown --clean) removed a
+	// chunk under the rine-ts-sdk live tests mid-import. Under node_modules so
+	// the copy resolves the package's own dependencies.
 	beforeAll(() => {
-		execSync("npm run build", { cwd: pkgRoot, stdio: "ignore" });
+		const cache = join(pkgRoot, "node_modules", ".cache");
+		fs.mkdirSync(cache, { recursive: true });
+		builtDir = fs.mkdtempSync(join(cache, "spend-journal-build-"));
+		execFileSync(
+			join(pkgRoot, "node_modules", ".bin", "tsdown"),
+			["src/index.ts", "--format", "esm", "--outDir", builtDir],
+			{ cwd: pkgRoot, stdio: "ignore" },
+		);
 	}, 120_000);
+	afterAll(() => {
+		fs.rmSync(builtDir, { recursive: true, force: true });
+	});
 
 	beforeEach(() => {
 		dir = fs.mkdtempSync(join(tmpdir(), "rine-contend-test-"));
@@ -378,7 +393,9 @@ describe("reserveSpend cross-process contention", () => {
 		args: string[],
 	): Promise<{ code: number; stdout: string; stderr: string }> {
 		return new Promise((resolve) => {
-			const child = spawn(process.execPath, [workerPath, ...args]);
+			const child = spawn(process.execPath, [workerPath, ...args], {
+				env: { ...process.env, SPEND_WORKER_BUILD: builtDir },
+			});
 			let stdout = "";
 			let stderr = "";
 			child.stdout.on("data", (d) => (stdout += d));

@@ -21,7 +21,9 @@ import { describe, expect, it } from "vitest";
 import {
 	CONTROL_CONN_ID,
 	FrameType,
+	BindNakReason,
 	HEADER_LEN,
+	TunnelBindError,
 	decodeFrame,
 	encodeFrame,
 } from "../../src/funnel/tunnel.js";
@@ -500,5 +502,22 @@ describe("mux client driver — reconnect loop (modeled on stream.ts)", () => {
 		onClose?.();
 
 		expect(closed.sort()).toEqual([1, 2]);
+	});
+});
+
+describe("TunnelBindError — which rejections revoke the binding", () => {
+	it("test_tunnel_bind_error_when_unavailable_is_not_revoked", () => {
+		expect(new TunnelBindError(BindNakReason.Unavailable).revoked).toBe(false);
+	});
+
+	it("test_tunnel_bind_error_when_suspended_is_not_revoked", () => {
+		expect(new TunnelBindError(BindNakReason.Suspended).revoked).toBe(false);
+	});
+
+	it("test_tunnel_bind_error_when_not_owned_or_unknown_is_revoked", () => {
+		expect(new TunnelBindError(BindNakReason.NotOwned).revoked).toBe(true);
+		expect(new TunnelBindError("a_reason_from_a_newer_broker").revoked).toBe(
+			true,
+		);
 	});
 });

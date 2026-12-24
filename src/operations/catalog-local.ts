@@ -84,4 +84,28 @@ export const LOCAL_OPERATIONS = {
 		risk: Risk.Outward,
 		cli: "auth token",
 	},
+	[OperationId.PluginStatus]: {
+		tier: OpTier.Agent,
+		risk: Risk.Read,
+		cli: "plugin status",
+		mcpGap: { cliOnly: McpGapReason.NotToolShaped },
+	},
+	[OperationId.PluginMute]: {
+		tier: OpTier.Agent,
+		risk: Risk.SelfWrite,
+		cli: "plugin mute",
+		mcpGap: { cliOnly: McpGapReason.NotToolShaped },
+	},
+	[OperationId.PluginUnmute]: {
+		tier: OpTier.Agent,
+		risk: Risk.SelfWrite,
+		cli: "plugin unmute",
+		mcpGap: { cliOnly: McpGapReason.NotToolShaped },
+	},
+	[OperationId.PluginPostConsent]: {
+		tier: OpTier.Agent,
+		risk: Risk.SelfWrite,
+		cli: "plugin post-consent",
+		mcpGap: { cliOnly: McpGapReason.NotToolShaped },
+	},
 } satisfies Partial<Record<OperationId, OperationDef>>;

@@ -148,7 +148,11 @@
     "revoke",
     "reader",
     "connect",
-    "events_delegate"
+    "events_delegate",
+    "app_token",
+    "app_held_view",
+    "app_held_release",
+    "app_lock_reseal"
   ],
   "seat_changes": ["seated", "left", "removed"],
   "seat_vias": ["join", "request", "creator", "erasure", "route"],

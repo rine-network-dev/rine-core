@@ -462,7 +462,6 @@ export {
 	loadWalletKey,
 	walletKeyExists,
 } from "./crypto/wallet.js";
-export type { MlsGroup } from "./../../rine-mls/crates/rine-mls-node/index.d.js";
 export type { RecipientKeys, SenderKeyChange } from "./crypto/agent-keys.js";
 export type { AgentCertClaims } from "./crypto/certs.js";
 export type { AgentDerivedKeys, BranchKeys, OrgKeys } from "./crypto/derive.js";
@@ -491,7 +490,7 @@ export type {
 export { buildReport, type MessageReport, type ReportOptions, type ReportedMessage } from "./files/index.js";
 export type { MlsGroupInfoResponse } from "./crypto/mls-api.js";
 export type { MlsGroupState } from "./crypto/mls-state.js";
-export type { OpenMlsClientOptions } from "./crypto/mls.js";
+export type { MlsGroup, OpenMlsClientOptions } from "./crypto/mls.js";
 export type { RecipientKey } from "./crypto/recipient-key.js";
 export type { SenderKeyState } from "./crypto/sender-keys.js";
 export type { ThreadRow, ThreadRowEntry } from "./crypto/thread-row.js";
@@ -535,8 +534,10 @@ export {
 	buildPaymentRequiredMessage,
 	buildReceiptMessage,
 } from "./x402/messages.js";
+export { FULFILL_STATUS } from "./x402/fulfill-status.js";
 export { parseX402Payload } from "./x402/parse.js";
 export { buildPaymentPayload, selectRequirement } from "./x402/pay.js";
+export { fulfillPayment } from "./x402/payee-fulfill.js";
 export { matchedQuoteToWire, sendReceipt } from "./x402/payee-receipt.js";
 export {
 	refusalReceiptBody,
@@ -550,6 +551,7 @@ export { sealedX402Body } from "./x402/sealed-body.js";
 export { PAY_CONFIRM_WHY, PayConfirm, paymentConfirmReason, requireNoPersonNeeded } from "./x402/pay-confirm.js";
 export { decideSpend, type SpendDecision } from "./x402/decide-spend.js";
 export { PolicyTrust, loadPolicyWithTrust, signPolicy, type KeysClient, type PolicyRead } from "./x402/policy-trust.js";
+export { raisePolicyFloor, readPolicyFloor } from "./x402/policy-floor.js";
 export { StoredPolicyKind, loadPolicy, readStoredPolicy, saveSignedPolicy, savePolicy, savePolicyUnlessSigned } from "./x402/policy-store.js";
 export { reconcilePayment } from "./x402/reconcile.js";
 export {
@@ -578,16 +580,23 @@ export type {
 	FacilitatorConfig,
 	VerifyResponse,
 } from "./x402/facilitator.js";
+export type {
+	FulfillSettleStatus,
+	FulfillStatus,
+} from "./x402/fulfill-status.js";
 export type { X402MarkerMetadata } from "./x402/marker.js";
 export type { X402MessageType } from "./x402/message-types.js";
 export type { BuildX402Options, BuiltX402Message } from "./x402/messages.js";
 export type { X402Payload } from "./x402/parse.js";
 export type { BuildPaymentOptions } from "./x402/pay.js";
+export type {
+	PayeeFulfillParams,
+	PayeeFulfillResult,
+} from "./x402/payee-fulfill.js";
 export type { MatchedQuoteWire } from "./x402/payee-receipt.js";
 export type {
 	ExpectedTermsInput,
 	FulfillReceipt,
-	FulfillSettleStatus,
 	MatchedQuote,
 	ResolvedPayeeRequirement,
 } from "./x402/payee-settle.js";
@@ -789,8 +798,7 @@ export {
 } from "./owner.js";
 export { NoCustodyError, assertCustody, loadCustody, loadOrgFromOwner } from "./custody.js";
 export type { Custody, CustodyDirs, CustodyReadDirs } from "./custody.js";
-export { describeTiers } from "./auth-describe.js";
-export type { Tiers } from "./auth-describe.js";
+export { describeTiers, type Tiers } from "./auth-describe.js";
 export { AGENT_ONLY_OWNER_DIR, agentTierProfile, resolveAgentAuth, resolveAuth } from "./auth-resolve.js";
 export type { AgentOnlyDirs, AuthDirs, ResolvedAuth } from "./auth-resolve.js";
 export { agentCreateRequest, agentRotateRequest } from "./agent-body.js";
@@ -802,12 +810,11 @@ export type {
 } from "./agent-body.js";
 export { performAgentCreation, persistCreatedAgent } from "./agent-create.js";
 export type { CreatedAgent } from "./agent-create.js";
-export { performKeyRotation } from "./agent-rotate.js";
-export type { ApiGetPoster } from "./agent-rotate.js";
+export { performKeyRotation, type ApiGetPoster } from "./agent-rotate.js";
 export { performRegistration, validateSlug } from "./onboard.js";
 export type { RegistrationResult } from "./onboard.js";
 export { createBranch, revokeBranch } from "./org-branch.js";
-export { DEFAULT_FLEET_URL, FLEET_URL_ENV, FleetConnectError, OPS_NAME_NOTE, connectToFleet, opsNameNote, requireOrgRoot, resolveFleetUrl } from "./fleet-connect.js";
+export { DEFAULT_FLEET_URL, FLEET_URL_ENV, FleetConnectError, OPS_NAME_NOTE, connectToFleet, isDefaultFleet, opsNameNote, requireOrgRoot, resolveFleetUrl } from "./fleet-connect.js";
 export type { FleetConnectParams, FleetConnection } from "./fleet-connect.js";
 export {
 	DELEGATE_NAME_RE,
@@ -901,6 +908,8 @@ export {
 } from "./mls-escrow-send.js";
 export { sealAndPostMlsGroupMessage } from "./mls-group-send.js";
 export type { MlsSealedFields } from "./mls-group-send.js";
+export { MlsMembersChanged, treeIsWithin } from "./mls-seal-scope.js";
+export type { MlsSealOptions } from "./mls-seal-scope.js";
 export { inBackground, startupEscrowSweep } from "./mls-escrow-sweep.js";
 export { describeEscrowGaps } from "./mls-escrow-report.js";
 export type { EscrowReport } from "./mls-escrow-report.js";

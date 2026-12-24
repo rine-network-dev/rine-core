@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SpendPolicyMode } from "../src/consent-env.js";
+import { OWNER_DIR_ENV } from "../src/owner.js";
+import { POLICY_FLOORS_FILE, raisePolicyFloor } from "../src/x402/policy-floor.js";
 import { deriveOrg } from "../src/crypto/derive.js";
 import { DEFAULT_PROFILE } from "../src/config-location.js";
 import { saveProfiles } from "../src/profiles.js";
@@ -59,6 +61,7 @@ const REQ: PaymentRequirements = {
 };
 
 let dir: string;
+let ownerDir: string;
 
 /** A client that serves the agent's own published key chain and nothing else. */
 function keysClient() {
@@ -83,11 +86,15 @@ function nameOrg(orgId: string): void {
 
 beforeEach(() => {
 	dir = fs.mkdtempSync(join(tmpdir(), "rine-policy-trust-"));
+	ownerDir = fs.mkdtempSync(join(tmpdir(), "rine-policy-owner-"));
+	process.env[OWNER_DIR_ENV] = ownerDir;
 	nameOrg(VECTORS.org_id);
 });
 
 afterEach(() => {
+	delete process.env[OWNER_DIR_ENV];
 	fs.rmSync(dir, { recursive: true, force: true });
+	fs.rmSync(ownerDir, { recursive: true, force: true });
 });
 
 describe("spend-policy vectors", () => {
@@ -143,6 +150,48 @@ describe("loadPolicyWithTrust", () => {
 			throw new Error("no fetch expected");
 		} }, SpendPolicyMode.Any);
 		expect(read.trust).toBe(PolicyTrust.Unsigned);
+	});
+});
+
+describe("the spend-policy version floor", () => {
+	const trustOf = async (mode = SpendPolicyMode.Any) =>
+		(await loadPolicyWithTrust(dir, AGENT, keysClient(), mode)).trust;
+
+	it("test_policy_trust_when_signed_iat_below_floor_is_invalid", async () => {
+		writeFile({ signed: VECTORS.signed_compact });
+		raisePolicyFloor(ownerDir, AGENT, VECTORS.iat + 1);
+		expect(await trustOf()).toBe(PolicyTrust.Invalid);
+	});
+
+	it("test_policy_trust_when_signed_iat_equals_floor_is_signed", async () => {
+		writeFile({ signed: VECTORS.signed_compact });
+		raisePolicyFloor(ownerDir, AGENT, VECTORS.iat);
+		expect(await trustOf()).toBe(PolicyTrust.Signed);
+	});
+
+	it("test_policy_trust_when_floor_file_missing_is_signed", async () => {
+		writeFile({ signed: VECTORS.signed_compact });
+		expect(await trustOf()).toBe(PolicyTrust.Signed);
+	});
+
+	it("test_policy_trust_when_floor_names_only_another_agent_is_signed", async () => {
+		writeFile({ signed: VECTORS.signed_compact });
+		raisePolicyFloor(ownerDir, "7d2e3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b", VECTORS.iat + 1);
+		expect(await trustOf()).toBe(PolicyTrust.Signed);
+	});
+
+	it("test_policy_trust_when_floor_file_malformed_is_invalid", async () => {
+		writeFile({ signed: VECTORS.signed_compact });
+		for (const body of ["not json", "[]", JSON.stringify({ [AGENT]: "late" })]) {
+			fs.writeFileSync(join(ownerDir, POLICY_FLOORS_FILE), body);
+			expect(await trustOf()).toBe(PolicyTrust.Invalid);
+		}
+	});
+
+	it("test_policy_trust_when_unsigned_ignores_floor", async () => {
+		savePolicy(dir, AGENT, VECTORS.policy_input);
+		fs.writeFileSync(join(ownerDir, POLICY_FLOORS_FILE), "not json");
+		expect(await trustOf()).toBe(PolicyTrust.Unsigned);
 	});
 });
 

@@ -177,6 +177,24 @@ describe("runRelay", () => {
 		await run;
 	});
 
+	it("test_relay_when_bind_nak_unavailable_retries_with_backoff_not_exits", async () => {
+		const { deps, events, controller, seams } = setup(SHARED_EDGE);
+		vi.mocked(seams.connectTunnel)
+			.mockRejectedValueOnce(new TunnelBindError(BindNakReason.Unavailable))
+			.mockImplementation(async () => liveTunnel() as never);
+		const run = runRelay(deps);
+		await vi.waitFor(() =>
+			expect(states(events)).toContain("tunnel_connected"),
+		);
+		expect(states(events).indexOf("tunnel_reconnecting")).toBeLessThan(
+			states(events).indexOf("tunnel_connected"),
+		);
+		expect(states(events)).not.toContain("tunnel_revoked");
+		expect(seams.sleep).toHaveBeenCalled();
+		controller.abort();
+		await expect(run).resolves.toEqual({ reason: "stopped" });
+	});
+
 	it("test_runRelay_abortDuringBackoff_endsTheWaitAndResolvesStopped", async () => {
 		const { deps, events, controller, seams } = setup(SHARED_EDGE);
 		vi.mocked(seams.connectTunnel).mockRejectedValue(new Error("refused"));

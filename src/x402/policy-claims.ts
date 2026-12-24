@@ -61,10 +61,11 @@ function flag(value: JcsValue | undefined, name: string): boolean {
 	return refuse(`Policy claim '${name}' must be 0 or 1`);
 }
 
-/** The agent and policy a claim set names; throws on any claim outside the format. */
+/** The agent, policy and `iat` a claim set names; throws on any claim outside the format. */
 export function claimsPolicy(claims: JcsObject): {
 	agentId: string;
 	policy: PaymentPolicy;
+	iat: number;
 } {
 	if (Object.keys(claims).sort().join() !== CLAIM_KEYS.join()) {
 		refuse("Signed policy carries an unexpected claim set");
@@ -75,8 +76,8 @@ export function claimsPolicy(claims: JcsObject): {
 			? value
 			: refuse(`Policy claim '${name}' must be a string`);
 	};
-	if (typeof claims.iat !== "number")
-		refuse("Policy claim 'iat' must be a number");
+	const iat = claims.iat;
+	if (typeof iat !== "number") refuse("Policy claim 'iat' must be a number");
 	const policy: PaymentPolicy = {
 		perTxCap: text("per_tx"),
 		dailyCap: text("daily"),
@@ -87,5 +88,5 @@ export function claimsPolicy(claims: JcsObject): {
 		allowRepay: flag(claims.repay, "repay"),
 	};
 	validatePolicy(policy);
-	return { agentId: text("agent"), policy };
+	return { agentId: text("agent"), policy, iat };
 }

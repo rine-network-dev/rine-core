@@ -20,6 +20,7 @@ import {
 	resolveTokenExtra,
 } from "./assets.js";
 import { X402Error, X402_ERROR } from "./errors.js";
+import { FULFILL_STATUS, type FulfillSettleStatus } from "./fulfill-status.js";
 import {
 	type FacilitatorConfig,
 	type VerifyResponse,
@@ -34,12 +35,6 @@ import type {
 	PaymentRequirements,
 	SettlementResponse,
 } from "./types.js";
-
-/** Terminal outcome of the verify→settle ladder (a receipt is sent in all three). */
-export type FulfillSettleStatus =
-	| "settled"
-	| "settlement-failed"
-	| "verification-failed";
 
 /** Provenance of the reconciled quote so an integration binds good<->quote. */
 export interface MatchedQuote {
@@ -204,14 +199,16 @@ export async function settleToReceipt(
 			signal,
 		});
 		return {
-			status: settlement.success ? "settled" : "settlement-failed",
+			status: settlement.success
+				? FULFILL_STATUS.SETTLED
+				: FULFILL_STATUS.SETTLEMENT_FAILED,
 			receiptBody: settlement,
 			verification,
 			matchedQuote: match,
 		};
 	}
 	return {
-		status: "verification-failed",
+		status: FULFILL_STATUS.VERIFICATION_FAILED,
 		receiptBody: refusalReceiptBody(
 			requirement.network,
 			pp.payload.authorization.from,

@@ -62,19 +62,23 @@ export const BindNakReason = {
 	Capacity: "capacity",
 	Conflict: "conflict",
 	Suspended: "suspended",
+	Unavailable: "unavailable",
 } as const;
 export type BindNakReason = (typeof BindNakReason)[keyof typeof BindNakReason];
 
 /**
- * A bind rejection (BIND_NAK / ownership failure). `revoked` stops the relay; a
- * `suspended` rejection is the one that does not, because the hold lifts.
+ * A bind rejection (BIND_NAK / ownership failure). `revoked` stops the relay. A `suspended`
+ * rejection does not, because the hold lifts, and neither does `unavailable`: the broker could not
+ * check ownership, which says nothing about the binding.
  */
 export class TunnelBindError extends Error {
 	readonly revoked: boolean;
 	constructor(readonly reason: string) {
 		super(`funnel binding rejected: ${reason}`);
 		this.name = "TunnelBindError";
-		this.revoked = reason !== BindNakReason.Suspended;
+		this.revoked =
+			reason !== BindNakReason.Suspended &&
+			reason !== BindNakReason.Unavailable;
 	}
 }
 

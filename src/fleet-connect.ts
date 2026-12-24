@@ -24,6 +24,11 @@ export const FLEET_URL_ENV = "RINE_FLEET_URL";
 
 export { FleetConnectError };
 
+/** Whether `fleetUrl` is the rine fleet (same origin as {@link DEFAULT_FLEET_URL}); any other fleet needs a person's yes. */
+export function isDefaultFleet(fleetUrl: string): boolean {
+	return new URL(fleetUrl).origin === new URL(DEFAULT_FLEET_URL).origin;
+}
+
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
 /**

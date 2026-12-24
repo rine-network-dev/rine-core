@@ -27,6 +27,16 @@ const DENIED_SUFFIXES = [
 	".p8",
 	".gpg",
 	".tfstate",
+	".tfvars",
+	".sqlite",
+	".sqlite3",
+	".db",
+	".asc",
+] as const;
+// Service-account key files: the name starts with one of these and ends with the suffix.
+const DENIED_PREFIX_SUFFIX = [
+	["service-account", ".json"],
+	["service_account", ".json"],
 ] as const;
 const DENIED_PREFIXES = ["id_", "secring."] as const;
 const DENIED_NAMES = ["kubeconfig"] as const;
@@ -72,6 +82,9 @@ export function deniedComponentReason(
 			(part) =>
 				DENIED_SUFFIXES.some((suffix) => part.endsWith(suffix)) ||
 				DENIED_PREFIXES.some((prefix) => part.startsWith(prefix)) ||
+				DENIED_PREFIX_SUFFIX.some(
+					([prefix, suffix]) => part.startsWith(prefix) && part.endsWith(suffix),
+				) ||
 				DENIED_NAMES.some((name) => part === name) ||
 				DENIED_INFIXES.some((infix) => part.includes(infix)),
 		);

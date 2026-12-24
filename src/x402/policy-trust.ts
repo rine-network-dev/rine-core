@@ -8,8 +8,11 @@ import { SpendPolicyMode, spendPolicyModeFromEnv } from "../consent-env.js";
 import { fetchAgentKeys } from "../crypto/agent-keys.js";
 import { JwsTyp, signJws, verifyJws } from "../crypto/jws.js";
 import { KeyChainError } from "../crypto/key-chain.js";
+import { configDirAt } from "../config-location.js";
+import { resolveOwnerDir } from "../owner.js";
 import { orgIdOfAgent } from "../own-identity.js";
 import { policyClaims } from "./policy-claims.js";
+import { readPolicyFloor } from "./policy-floor.js";
 import { StoredPolicyKind, readStoredPolicy } from "./policy-store.js";
 import type { PaymentPolicy } from "./types.js";
 
@@ -86,9 +89,24 @@ async function orgSigned(
 }
 
 /**
+ * Whether a signed policy stamped `iat` clears the owner's floor for `agentId`: no floor
+ * file or entry means no floor, equal passes, and an unreadable floor or owner dir fails
+ * closed. It never reads the org root, so an agent-only runtime applies it too.
+ */
+function clearsFloor(configDir: string, agentId: string, iat: number): boolean {
+	try {
+		const floor = readPolicyFloor(resolveOwnerDir(configDirAt(configDir)), agentId);
+		return floor === undefined || iat >= floor;
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Read `agentId`'s policy and decide how far to trust it. A transport failure
  * fetching the agent's keys propagates (nothing is paid); a broken chain, a bad
- * signature, another agent's policy or an unreadable file is `Invalid`. Under
+ * signature, another agent's policy, a signed policy older than the owner's floor, or an
+ * unreadable file is `Invalid`. Under
  * `SpendPolicyMode.SignedOnly` an unsigned policy is `Invalid` too.
  */
 export async function loadPolicyWithTrust(
@@ -107,7 +125,8 @@ export async function loadPolicyWithTrust(
 	}
 	const holds =
 		stored.agentId === agentId &&
-		(await orgSigned(stored.compact, configDir, agentId, client));
+		(await orgSigned(stored.compact, configDir, agentId, client)) &&
+		clearsFloor(configDir, agentId, stored.iat);
 	return holds
 		? { policy: stored.policy, trust: PolicyTrust.Signed }
 		: invalid(stored.policy);

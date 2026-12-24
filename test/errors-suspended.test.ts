@@ -39,11 +39,12 @@ describe("holdOf", () => {
 });
 
 describe("TunnelBindError", () => {
-	it("carries the NAK reason and is revoked for every reason but suspended", () => {
+	it("carries the NAK reason and is revoked for every reason but suspended and unavailable", () => {
+		const retryable: string[] = [BindNakReason.Suspended, BindNakReason.Unavailable];
 		for (const reason of Object.values(BindNakReason)) {
 			const err = new TunnelBindError(reason);
 			expect(err.reason).toBe(reason);
-			expect(err.revoked).toBe(reason !== BindNakReason.Suspended);
+			expect(err.revoked).toBe(!retryable.includes(reason));
 		}
 		expect(new TunnelBindError("a-reason-from-a-newer-broker").revoked).toBe(
 			true,

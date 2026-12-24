@@ -16,6 +16,7 @@ import { postWithEscrowRetry, prepareEscrowForSend } from "./mls-escrow-send.js"
 import { actingHeaders } from "./mls-escrow-upload.js";
 import { processMlsWelcomes } from "./mls-ops-join.js";
 import { syncMlsGroup } from "./mls-ops-sync.js";
+import type { MlsSealOptions } from "./mls-seal-scope.js";
 
 /** What an `mls-v1` send body gains from sealing: the ciphertext fields and the escrow fingerprint. */
 export type MlsSealedFields = Awaited<ReturnType<typeof encryptMlsGroupMessage>> & {
@@ -32,12 +33,17 @@ export type MlsSealedFields = Awaited<ReturnType<typeof encryptMlsGroupMessage>>
  * to this group, and the seal is tried again. The scope matters: left unscoped,
  * a substituted Welcome for another group would abort this send with that
  * group's refusal.
+ *
+ * `options` reaches the seal itself ({@link MlsSealOptions}): with `allowedMembers`
+ * the send is refused with `MlsMembersChanged`, nothing posted, when the tree the seal
+ * opens holds anyone else.
  */
 export async function sealAndPostMlsGroupMessage<T>(
 	actor: PeerActor,
 	groupId: string,
 	payload: unknown,
 	post: (fields: MlsSealedFields) => Promise<T>,
+	options: MlsSealOptions = {},
 ): Promise<T> {
 	const { configDir, agentId, client } = actor;
 	const headers = actingHeaders(actor);
@@ -49,7 +55,7 @@ export async function sealAndPostMlsGroupMessage<T>(
 
 	const attempt = async () => {
 		const escrowFp = await prepareEscrowForSend(actor, groupId);
-		const result = await encryptMlsGroupMessage(configDir, agentId, groupId, payload);
+		const result = await encryptMlsGroupMessage(configDir, agentId, groupId, payload, options);
 		return { result, escrowFp };
 	};
 	let sealed: Awaited<ReturnType<typeof attempt>>;

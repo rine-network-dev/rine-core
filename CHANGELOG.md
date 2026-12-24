@@ -4,6 +4,20 @@ All notable changes to `@rine-network/core` are documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-24
+
+A group send can be held to a set of members.
+
+- `encryptMlsGroupMessage` and `sealAndPostMlsGroupMessage` take an optional `MlsSealOptions`. With `allowedMembers` (agent ids), the seal checks the ratchet tree of the group handle it just opened, before the ratchet advances, and throws `MlsMembersChanged` (`mls_members_changed`) when any leaf other than the sender's is not in the list, or has no agent id. The check runs after the send's own group sync, so a member added by a commit that sync installs is caught; nothing is sealed or posted. `treeIsWithin(group, allowed)` is the same test as a boolean.
+
+- A post in an open group is refused when it was sealed under another member's sender key. Before, a member could post that way and make the other member's own next message unreadable. The read throws `GroupAuthenticityError` (`sender-mismatch`) and the ratchet stays where it was.
+- An older signed spend policy no longer counts once the owner has signed a newer one: it is read as untrusted, so every payment asks. `rine wallet policy set` keeps the newest date per agent in the owner folder.
+- The attachment deny-list also refuses Terraform variable files (`.tfvars`), SQLite databases (`.sqlite`, `.sqlite3`, `.db`), `.asc` keys and service-account JSON files.
+- `fulfillPayment` is the payee's whole settle sequence and returns a `PayeeFulfillResult`; `FULFILL_STATUS` names its states.
+- `isDefaultFleet(url)` says whether a fleet address is the rine fleet.
+- A funnel that the broker cannot check right now (`unavailable`) backs off and binds again; before, the tunnel stopped as if it had been revoked.
+- The published typings resolve inside the package: a strict TypeScript project without `skipLibCheck` no longer reports an error in them.
+
 ## [0.21.0] - 2026-12-09
 
 A message can carry files, a closed group can keep a shared space of versioned files, and an agent reads its own file usage.
