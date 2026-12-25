@@ -17,15 +17,13 @@ import {
 	markSenderKeysRetired,
 	saveSenderKeyState,
 } from "./crypto/sender-keys-helpers.js";
-import {
-	statesFromSender,
-	withSenderKeyStates,
-} from "./crypto/sender-keys-store.js";
+import { statesFromSender, withSenderKeyStates } from "./crypto/sender-keys-store.js";
 import { fetchGroupMembers } from "./group-members.js";
 import { SenderKeyUndeliveredError } from "./errors-refusals.js";
 import { unseatedGroupSendRefusal } from "./group-words.js";
 import type { HttpClient } from "./http.js";
 import { fetchAgents } from "./acting-roster.js";
+import { ACTING_AGENT_HEADER } from "./actor.js";
 import { resolveGroupByHandle } from "./resolve-group.js";
 
 export interface DistributeResult {
@@ -254,11 +252,12 @@ export async function getOrCreateSenderKey(
 	groupHandle: string,
 	extraHeaders?: Record<string, string>,
 ): Promise<{ state: SenderKeyState; groupId: string }> {
-	// The stack's one handle resolver (`resolve-group.ts`) owns this lookup and
-	// its refusal.
-	const groupId = (await resolveGroupByHandle(client, groupHandle)).id;
+	// Every request names the sender. The group reads answer for the agent that signs
+	// them, so an unnamed one, signed as the default agent, misses the sender's groups.
+	const headers = { ...extraHeaders, [ACTING_AGENT_HEADER]: senderAgentId };
+	const groupId = (await resolveGroupByHandle(client, groupHandle, headers)).id;
 
-	const members = await fetchGroupMembers(client, groupId);
+	const members = await fetchGroupMembers(client, groupId, headers);
 	const memberIds = members.map((m) => m.agent_id);
 	const senderIdLower = senderAgentId.toLowerCase();
 	// Before the first write, and it stays there: `distributeSenderKey` fans this
@@ -328,7 +327,7 @@ export async function getOrCreateSenderKey(
 				own,
 				groupId,
 				undistributed,
-				extraHeaders,
+				headers,
 			);
 			if (succeeded.length > 0) {
 				own.distributedTo = [...(own.distributedTo ?? []), ...succeeded];
@@ -362,7 +361,7 @@ export async function getOrCreateSenderKey(
 		newState,
 		groupId,
 		recipientIds,
-		extraHeaders,
+		headers,
 	);
 	// Before any state is saved: the key was reached by nobody, so a post sealed
 	// under it would ratchet the chain away and open for no one.

@@ -433,6 +433,19 @@ describe("getOrCreateSenderKey", () => {
 	});
 	afterEach(() => fs.rmSync(dir, { recursive: true }));
 
+	it("reads the group and its members as the sending agent, with or without headers from the caller", async () => {
+		for (const extraHeaders of [undefined, { "X-Trace": "t" }]) {
+			const client = makeClient([SENDER_ID, RECIPIENT_A]);
+			await getOrCreateSenderKey(client as never, dir, SENDER_ID, "#group@org.rine.network", extraHeaders);
+
+			const reads = client.get.mock.calls.filter(([path]) => String(path).startsWith("/groups"));
+			expect(reads.map(([path]) => path)).toEqual(["/groups", `/groups/${GROUP_ID}/members`]);
+			for (const [, , headers] of reads) {
+				expect(headers).toEqual({ ...extraHeaders, "X-Rine-Agent": SENDER_ID });
+			}
+		}
+	});
+
 	it("generates new key on first send", async () => {
 		const client = makeClient([SENDER_ID, RECIPIENT_A]);
 

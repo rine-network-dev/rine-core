@@ -294,7 +294,7 @@ describe("scanPendingSKDistributions / fetchAndIngestPendingSKDistributions", ()
 		expect(client.get).toHaveBeenCalledWith(
 			`/groups/${GROUP_ID}/members`,
 			undefined,
-			undefined,
+			{ "X-Rine-Agent": READER_ID },
 		);
 	});
 
@@ -457,7 +457,7 @@ describe("decryptGroupMessageWithRecovery", () => {
 		expect(client.get).toHaveBeenCalledWith(
 			`/groups/${GROUP_ID}/members`,
 			undefined,
-			undefined,
+			{ "X-Rine-Agent": READER_ID },
 		);
 		expect(senderKeysRetired(dir, READER_ID, GROUP_ID)).toBe(true);
 	});

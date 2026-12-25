@@ -66,11 +66,11 @@ export async function retirementBlocksRead(
 	if (!senderKeysRetired(configDir, agentId, groupId)) return false;
 	let members: string[];
 	try {
-		// Read rather than inferred: membership is the server's to state, and a
-		// client that decided it locally could un-retire material it left with.
-		members = (await fetchGroupMembers(client, groupId)).map(
-			(m) => m.agent_id,
-		);
+		// Read as the reader, not inferred: membership is the server's to state, and
+		// a client that decided it locally could un-retire material it left with.
+		members = (
+			await fetchGroupMembers(client, groupId, { [ACTING_AGENT_HEADER]: agentId })
+		).map((m) => m.agent_id);
 	} catch {
 		return true;
 	}
